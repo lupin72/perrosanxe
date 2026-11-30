@@ -15,7 +15,7 @@ Prima di ogni modifica: rileggere questo file. Dopo: verificare i punti toccati.
   1. **Show guidabile**: lo show va avanti da solo con i tempi di sotto, ma chi guarda può andare avanti/indietro (rotella, swipe verticale, frecce ←→↑↓) e saltare a un anno dalla timeline in basso (tacche 2018 → 2026 al posto della barra). La navigazione **non rompe le regole di fluidità**: un comando durante l'entrata aspetta che il titolo sia arrivato; durante la pausa fa partire subito l'uscita; il titolo successivo entra solo dopo l'uscita del precedente. Il titolo di destinazione si prepara un frame prima dell'uscita.
   2. **Capitoli per anno**: quando cambia l'anno, un anno gigante (solo contorno, dietro i titoli) cambia con translate in maschera + opacity.
   3. **Cane vivo** (in attesa): oltre a seguire il puntatore e respirare, scodinzola, inclina la testa e muove le orecchie quando il puntatore è sopra di lui; scodinzola forte quando lo si accarezza.
-  4. **Indice finale**: pulsante «Todas las reformas» (in basso a destra, nella cella di «Saltar», mai insieme) che apre l'elenco completo per anno, ogni voce con link alla norma sul BOE.
+  4. **Indice finale**: pulsante «Todas las reformas» (in basso a destra, nella cella di «Saltar», mai insieme) che apre l'elenco completo per anno, ogni voce con link alla norma sul BOE. Su mobile il pulsante dice solo «Reformas ↗» (mai su due righe); con schermo basso (telefono in orizzontale) il suggerimento di navigazione sparisce.
 
 ## Testi e brand
 
@@ -33,6 +33,7 @@ Prima di ogni modifica: rileggere questo file. Dopo: verificare i punti toccati.
 - Escluse:
   - Vaccinazione COVID: era un affare mondiale, non una riforma del governo.
   - Settimana di 37,5 ore: respinta dal Congreso.
+  - Acogida del Aquarius: nessuna norma sul BOE (era un atto del Governo, fonte solo La Moncloa).
 
 ## Animazioni dei testi — REQUISITO RIPETUTO PIÙ VOLTE
 
@@ -121,3 +122,4 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 18. Mancano i decreti convalidati dalla Diputación Permanente dopo la convocatoria delle elezioni.
 19. Togliere la DANA. Mancano il decreto Maricarmen e un altro aumento del salario minimo, approvati dalla Diputación Permanente.
 20. (30/11/2026) «Ti sembra WOW da premio?» → nuovo branch con la nuova release (show guidabile, cane vivo, indice finale con fonti BOE).
+21. Merge della v2 su main. Poi: prova su mobile, togli l'Aquarius, elimina il branch.

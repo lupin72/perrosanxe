@@ -11,7 +11,6 @@ export interface Reform {
 export const reforms: Reform[] = [
   // 2018
   { title: 'Sanidad Universal', year: 2018, source: 'https://www.boe.es/eli/es/rdl/2018/07/27/7' },
-  { title: 'Acogida del Aquarius', year: 2018, source: 'https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2018/110618-sanchezaquarius.aspx' },
   { title: 'Adiós al impuesto al sol', year: 2018, source: 'https://www.boe.es/eli/es/rdl/2018/10/05/15' },
   { title: 'Impuesto hipotecario a la banca', year: 2018, source: 'https://www.boe.es/eli/es/rdl/2018/11/08/17' },
   { title: 'Ley de Derechos Digitales', year: 2018, source: 'https://www.boe.es/eli/es/lo/2018/12/05/3/con' },

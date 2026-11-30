@@ -12,7 +12,6 @@ const years = [...new Set(reforms.map((r) => r.year))].map((y) => ({
   first: reforms.findIndex((r) => r.year === y),
   items: reforms.filter((r) => r.year === y),
 }));
-const sourceLabel = (url: string) => (new URL(url).hostname.endsWith('boe.es') ? 'BOE' : 'La Moncloa');
 ---
 
 <!doctype html>
@@ -88,7 +87,7 @@ const sourceLabel = (url: string) => (new URL(url).hostname.endsWith('boe.es') ?
         <span class="sub">o arrástralo para girarlo</span>
       </button>
       <button id="skip" type="button">Saltar <span aria-hidden="true">→</span></button>
-      <button id="index-btn" type="button">Todas las reformas <span aria-hidden="true">↗</span></button>
+      <button id="index-btn" type="button"><span class="ix-long">Todas las </span>reformas <span aria-hidden="true">↗</span></button>
     </div>
 
     <dialog id="index" aria-labelledby="index-title">
@@ -106,7 +105,7 @@ const sourceLabel = (url: string) => (new URL(url).hostname.endsWith('boe.es') ?
                 <li>
                   <a href={r.source} target="_blank" rel="noopener">
                     <span class="ix-title">{r.title}</span>
-                    <span class="ix-src">{sourceLabel(r.source)} <span aria-hidden="true">↗</span></span>
+                    <span class="ix-src">BOE <span aria-hidden="true">↗</span></span>
                   </a>
                 </li>
               ))}
