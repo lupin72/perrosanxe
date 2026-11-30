@@ -167,14 +167,14 @@ button {
   }
 }
 
-/* v0 · condensada que sube desde una máscara */
+/* v0 · condensada crema */
 .v0 .reform-title {
   font-weight: 800;
   font-stretch: 75%;
   text-transform: uppercase;
   color: var(--cream);
 }
-/* v1 · serif cursiva roja */
+/* v1 · serif cursiva roja, entra desde arriba */
 .v1 .reform-title {
   font-family: var(--serif);
   font-style: italic;
@@ -189,7 +189,7 @@ button {
     font-size: clamp(3rem, calc(480vw / (var(--len) + 5)), 26vw);
   }
 }
-/* v2 · cae desde arriba a través de la máscara */
+/* v2 · ancha, se abre desde el centro */
 .v2 .reform-title {
   font-weight: 800;
   font-stretch: 100%;
@@ -202,7 +202,7 @@ button {
     font-size: clamp(2.2rem, calc(330vw / (var(--len) + 5)), 18vw);
   }
 }
-/* v3 · sale disparada de la cabeza y gira en 3D */
+/* v3 · condensada roja */
 .v3 .reform-title {
   font-weight: 800;
   font-stretch: 75%;
@@ -210,8 +210,14 @@ button {
   color: var(--red);
 }
 
+/* margen dentro de la máscara: que no recorte tildes, descendentes ni la cursiva */
 .reform-title .line {
-  padding: 0.06em 0.04em 0.02em;
+  padding: 0.12em 0.06em 0.04em;
+  margin-top: -0.08em;
+}
+.v1 .reform-title .line {
+  padding: 0.1em 0.14em 0.14em;
+  margin: -0.06em 0 -0.06em;
 }
 
 /* ---------- gracias ---------- */

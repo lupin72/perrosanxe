@@ -342,8 +342,6 @@ function playReform(i: number) {
   live.add(entry);
 
   tl.set(el, { visibility: 'visible' }, 0);
-  // Deriva lenta durante todo el título: da vida sin estorbar la lectura.
-  tl.fromTo(el, { yPercent: 2 }, { yPercent: -2, duration: STEP, ease: 'none' }, 0);
   tl.from(meta, { yPercent: 100, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0.1);
   tl.to(meta, { opacity: 0, duration: 0.3, ease: 'power1.in' }, OUT);
 
@@ -352,43 +350,19 @@ function playReform(i: number) {
     return;
   }
 
+  // Todas las variantes son letras que corren dentro de una máscara: solo traslación vertical.
+  // Sin rotaciones, escalas ni derivas lentas, que hacen temblar o emborronar los glifos grandes.
   const split = new SplitText(h, { type: 'lines,words,chars', mask: 'lines', linesClass: 'line' });
   entry.split = split;
   const chars = split.chars;
-  const n = chars.length;
   // El stagger total no pasa de ~0.45 s, sea cual sea la longitud del título.
-  const each = Math.min(0.028, 0.45 / n);
+  const each = Math.min(0.028, 0.45 / chars.length);
+  const v = i % 4;
+  const dir = v === 1 ? -1 : 1; // la serif entra desde arriba, las demás desde abajo
+  const from = v === 2 ? 'center' : 'start';
 
-  switch (i % 4) {
-    case 0: // sube desde la máscara
-      tl.from(chars, { yPercent: 115, rotate: 6, duration: IN, ease: 'expo.out', stagger: each }, 0);
-      tl.to(chars, { yPercent: -115, rotate: -3, duration: 0.45, ease: 'power3.in', stagger: each * 0.35 }, OUT);
-      break;
-    case 1: // serif que florece desde el centro
-      gsap.set(split.lines, { overflow: 'visible' });
-      tl.from(
-        chars,
-        { opacity: 0, yPercent: 45, rotate: 10, duration: IN + 0.1, ease: 'expo.out', stagger: { each: each * 1.2, from: 'center' } },
-        0,
-      );
-      tl.to(chars, { opacity: 0, yPercent: -40, duration: 0.4, ease: 'power2.in', stagger: { each: each * 0.4, from: 'edges' } }, OUT);
-      break;
-    case 2: // cae desde arriba a través de la máscara
-      tl.from(chars, { yPercent: -115, duration: IN, ease: 'expo.out', stagger: { each, from: 'end' } }, 0);
-      tl.to(chars, { yPercent: 115, duration: 0.45, ease: 'power3.in', stagger: each * 0.35 }, OUT);
-      break;
-    case 3: // sale disparada de la cabeza
-      gsap.set(split.lines, { overflow: 'visible' });
-      tl.fromTo(
-        h,
-        { x: () => (neckScreen.x - innerWidth / 2) * 0.6, y: () => (neckScreen.y - innerHeight / 2) * 0.6, opacity: 0, rotate: -4 },
-        { x: 0, y: 0, opacity: 1, rotate: 0, duration: IN + 0.1, ease: 'expo.out', immediateRender: false },
-        0,
-      );
-      tl.from(chars, { rotationX: -90, transformPerspective: 800, duration: IN, ease: 'expo.out', stagger: each * 0.8 }, 0.05);
-      tl.to(chars, { rotationX: 90, opacity: 0, transformPerspective: 800, duration: 0.45, ease: 'power2.in', stagger: each * 0.3 }, OUT);
-      break;
-  }
+  tl.from(chars, { yPercent: 110 * dir, duration: IN, ease: 'expo.out', stagger: { each, from } }, 0);
+  tl.to(chars, { yPercent: -110 * dir, duration: 0.45, ease: 'power3.in', stagger: { each: each * 0.35, from } }, OUT);
 }
 
 function buildShow() {
