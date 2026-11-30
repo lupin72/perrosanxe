@@ -270,6 +270,50 @@ button {
   padding-right: 0.08em;
 }
 
+/* ---------- marquee (solo durante el show) ---------- */
+
+#marquee {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto 0;
+  overflow: hidden;
+  padding: 0.7em 0;
+  border-bottom: 1px solid rgb(244 241 239 / 0.14);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.mq-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee 40s linear infinite;
+  animation-play-state: paused;
+}
+#marquee.on .mq-track {
+  animation-play-state: running;
+}
+.mq-group {
+  display: flex;
+  flex-shrink: 0;
+}
+.mq-group span {
+  padding-inline: 1.4em;
+  opacity: 0.75;
+}
+.mq-group i {
+  font-style: normal;
+  color: var(--red);
+}
+@keyframes marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
 /* ---------- HUD ---------- */
 
 .hud {
@@ -452,7 +496,17 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .grain,
-  #open .dot {
+  #open .dot,
+  .mq-track {
     animation: none;
+  }
+  #marquee {
+    white-space: normal;
+    text-align: center;
+  }
+  .mq-group[aria-hidden],
+  .mq-group span:nth-of-type(n + 3),
+  .mq-group i:nth-of-type(n + 2) {
+    display: none;
   }
 }

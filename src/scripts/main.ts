@@ -54,6 +54,7 @@ const loaderNum = $('#loader-num');
 const loaderBox = $('.loader-num');
 const bgtype = $('.bgtype');
 const veil = $('#veil');
+const marquee = $('#marquee');
 
 /* ------------------------------------------------------------------ */
 /* Escena                                                              */
@@ -382,6 +383,8 @@ function open() {
 
   // HUD
   tl.to(counter, { opacity: 1, duration: 0.5 }, 'pop+=0.4');
+  tl.call(() => marquee.classList.add('on'), [], 'pop+=0.4');
+  tl.to(marquee, { autoAlpha: 1, duration: 0.6 }, 'pop+=0.4');
   tl.set(skipBtn, { visibility: 'visible' }, 'pop+=0.4');
   tl.to(skipBtn, { opacity: 1, duration: 0.5 }, 'pop+=0.4');
 }
@@ -413,6 +416,7 @@ function close() {
   });
 
   tl.to([counter, skipBtn], { opacity: 0, duration: 0.4 }, 0);
+  tl.to(marquee, { autoAlpha: 0, duration: 0.4, onComplete: () => marquee.classList.remove('on') }, 0);
   tl.to(veil, { opacity: 0, duration: 0.8, ease: 'power2.inOut' }, 0);
   tl.set(skipBtn, { visibility: 'hidden' });
 

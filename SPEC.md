@@ -90,6 +90,7 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 ## UI
 
 - Il pulsante «Acarícialo / o arrástralo para girarlo» non deve coprire il cane. Sta in basso a sinistra, nella stessa cella del contatore (non sono mai visibili insieme).
+- **Marquee durante lo show** (solo mentre scorrono le riforme, entra con il contatore ed esce alla chiusura): striscia sottile in alto con «Datos: Boletín Oficial del Estado (BOE)» e «Leyes aprobadas gracias al apoyo de los partidos de la coalición». Testo piccolo, scorrimento CSS lineare solo con `transform` (mai competere con i titoli delle riforme).
 
 ## Storico richieste (testuali)
 
@@ -106,3 +107,4 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 11. «Reforma de las pensiones» ha i tempi d'animazione scorretti: la prima riga cozza con la seconda.
 12. «Ábrele la cabeza» può essere mal interpretato.
 13. «Mira qué tiene en la cabeza»: peggio andiamo. Usare «Acarícialo».
+14. Marquee durante la presentazione: i dati vengono dal BOE e le leggi sono state approvate grazie al supporto dei partiti di coalizione.
