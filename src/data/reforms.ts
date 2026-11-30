@@ -1,6 +1,6 @@
 // Le riforme mostrate quando si apre la testa, in ordine cronologico. Solo i titoli vanno a schermo;
 // `source` è la norma sul BOE (il marquee dice «Datos: BOE»). Verificate il 30/11/2026.
-// Diputación Permanente (Cortes sciolte): RDL 4/2023 e 5/2023 (2023), RDL 24, 25 e 29/2026 (2026); convalide pubblicate sul BOE.
+// Diputación Permanente (Cortes sciolte): RDL 4/2023 e 5/2023 (2023), RDL 25, 29 (decreto Maricarmen) e 38/2026 (2026; il 38 toglie l'IRPF al SMI 2027, fissato dal RD 1013/2026); convalide pubblicate sul BOE.
 // Palestina: il riconoscimento del 28/05/2024 è un atto del Governo senza norma propria; lo attesta il preambolo del RDL 10/2025.
 export interface Reform {
   title: string;
@@ -85,7 +85,7 @@ export const reforms: Reform[] = [
   { title: 'Ley de Movilidad Sostenible', year: 2025, source: 'https://www.boe.es/eli/es/l/2025/12/03/9' },
   // 2026
   { title: 'Regularización extraordinaria', year: 2026, source: 'https://www.boe.es/eli/es/rd/2026/04/14/316' },
-  { title: 'Ayudas de la DANA sin devolución', year: 2026, source: 'https://www.boe.es/eli/es/rdl/2026/09/29/24' },
   { title: 'Rebaja de los carburantes', year: 2026, source: 'https://www.boe.es/eli/es/rdl/2026/09/29/25' },
-  { title: 'Freno a la especulación con la vivienda', year: 2026, source: 'https://www.boe.es/eli/es/rdl/2026/10/06/29' },
+  { title: 'Decreto Maricarmen', year: 2026, source: 'https://www.boe.es/eli/es/rdl/2026/10/06/29' },
+  { title: 'Salario Mínimo de 1.286 €', year: 2026, source: 'https://www.boe.es/eli/es/rd/2026/11/18/1013' },
 ];
