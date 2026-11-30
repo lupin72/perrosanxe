@@ -1,7 +1,6 @@
 import { defineConfig } from 'astro/config';
 
-// Pubblicato su GitHub Pages: https://lupin72.github.io/perrosanxe
+// Pubblicato su Cloudflare Pages, in root, con dominio proprio
 export default defineConfig({
-  site: 'https://lupin72.github.io',
-  base: '/perrosanxe',
+  site: 'https://graciasperro.es',
 });

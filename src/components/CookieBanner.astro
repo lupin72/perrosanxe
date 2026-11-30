@@ -1,0 +1,24 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const policy = `${base}cookies/`;
+// sulla pagina dei cookie il link porterebbe a sé stessa
+const onPolicy = Astro.url.pathname.replace(/\/?$/, '/') === policy;
+---
+
+<aside id="cookies" aria-labelledby="ck-title" hidden>
+  <p id="ck-title" class="ck-title">¿Nos dejas contar visitas?</p>
+  <p>
+    Con tu permiso usamos <strong>Google Analytics</strong> para saber cuántas personas ven esta web y desde dónde, en
+    datos agregados: no sabemos quién eres. Guarda cookies (<code>_ga</code>) hasta 2 años.
+  </p>
+  <p>Si rechazas no se activa nada y la web funciona igual. Puedes cambiar de idea cuando quieras.</p>
+  <div class="ck-actions">
+    <button type="button" data-consent="denied">Rechazar</button>
+    <button type="button" data-consent="granted">Aceptar</button>
+  </div>
+  {!onPolicy && <a class="ck-more" href={policy}>Más información sobre las cookies</a>}
+</aside>
+
+<script>
+  import '../scripts/consent.ts';
+</script>

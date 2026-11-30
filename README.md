@@ -2,7 +2,7 @@
 
 Un agradecimiento a Perro Sanxe. Haz clic en el perro: se le abre la cabeza, salen todas las reformas y se vuelve a cerrar.
 
-**Web:** https://lupin72.github.io/perrosanxe/
+**Web:** https://graciasperro.es/
 
 ## Stack
 
@@ -15,7 +15,7 @@ Un agradecimiento a Perro Sanxe. Haz clic en el perro: se le abre la cabeza, sal
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321/perrosanxe/
+npm run dev      # http://localhost:4321/
 npm run build
 ```
 

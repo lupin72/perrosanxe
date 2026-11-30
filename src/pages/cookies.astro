@@ -1,0 +1,238 @@
+---
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+import CookieBanner from '../components/CookieBanner.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const updated = '30 de noviembre de 2026';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cookies · Gracias, perro.</title>
+    <meta name="description" content="Qué cookies usa «Gracias, perro.», para qué y cómo cambiar tu elección." />
+    <meta name="theme-color" content="#0e0d0f" />
+    <link rel="canonical" href={new URL(`${base}cookies/`, Astro.site).href} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body class="legal">
+    <main>
+      <a class="lg-back" href={base}><span aria-hidden="true">←</span> Volver al perro</a>
+
+      <header>
+        <h1>Las <em>cookies</em></h1>
+        <p class="lg-lead">
+          Esta web solo usa cookies de analítica, y solo si las aceptas. Sirven para saber cuántas personas la visitan, no
+          quién eres.
+        </p>
+      </header>
+
+      <section>
+        <h2>Qué es una cookie</h2>
+        <p>
+          Es un pequeño archivo que una web guarda en tu navegador para recordar algo entre una visita y otra. En nuestro
+          caso, sirve para que Google Analytics distinga una visita nueva de una que vuelve.
+        </p>
+      </section>
+
+      <section>
+        <h2>Qué cookies usamos</h2>
+        <div class="lg-table">
+          <table>
+            <thead>
+              <tr><th scope="col">Nombre</th><th scope="col">De quién</th><th scope="col">Para qué</th><th scope="col">Duración</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>_ga</code></td>
+                <td>Google (Google Analytics)</td>
+                <td>Distinguir visitantes de forma anónima para contar visitas.</td>
+                <td>2 años</td>
+              </tr>
+              <tr>
+                <td><code>_ga_*</code></td>
+                <td>Google (Google Analytics)</td>
+                <td>Mantener el estado de la sesión: páginas vistas y duración de la visita.</td>
+                <td>2 años</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Además guardamos en tu navegador (en <code>localStorage</code>, no en una cookie) si has aceptado o rechazado,
+          para no volver a preguntarte. Es necesario para que la web funcione y no se envía a nadie.
+        </p>
+        <p>No usamos cookies de publicidad ni de redes sociales, y no vendemos ni cedemos datos a nadie.</p>
+      </section>
+
+      <section>
+        <h2>Qué datos se recogen</h2>
+        <p>
+          Datos agregados de uso: cuántas visitas hay, desde qué país y ciudad aproximada, con qué tipo de dispositivo y
+          navegador, y cuánto tiempo se queda la gente. Google Analytics no nos da tu nombre ni tu dirección IP completa.
+        </p>
+      </section>
+
+      <section>
+        <h2>Base legal</h2>
+        <p>
+          Tu consentimiento (art. 22.2 de la LSSI y art. 6.1.a del RGPD). Hasta que pulsas «Aceptar», Google Analytics no
+          se carga y no se guarda ninguna cookie. Si rechazas, la web funciona exactamente igual.
+        </p>
+      </section>
+
+      <section>
+        <h2>Google y las transferencias fuera de la UE</h2>
+        <p>
+          Google Analytics lo presta Google Ireland Limited. Algunos datos pueden tratarse en Estados Unidos, al amparo
+          del Marco de Privacidad de Datos UE-EE. UU. (EU-US Data Privacy Framework). Puedes leer cómo los usa Google en
+          <a href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noopener">su página sobre sitios asociados</a>
+          y su <a href="https://policies.google.com/privacy?hl=es" target="_blank" rel="noopener">política de privacidad</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Cambiar de idea</h2>
+        <p>
+          Puedes aceptar o retirar tu consentimiento en cualquier momento. Si lo retiras, borramos las cookies
+          <code>_ga</code> de este sitio.
+        </p>
+        <button type="button" class="ck-prefs" data-cookie-prefs>Cambiar mi elección</button>
+        <p>
+          También puedes borrar o bloquear las cookies desde tu navegador:
+          <a href="https://support.google.com/chrome/answer/95647?hl=es" target="_blank" rel="noopener">Chrome</a>,
+          <a href="https://support.mozilla.org/es/kb/Borrar%20cookies" target="_blank" rel="noopener">Firefox</a>,
+          <a href="https://support.apple.com/es-es/guide/safari/sfri11471/mac" target="_blank" rel="noopener">Safari</a>,
+          <a href="https://support.microsoft.com/es-es/microsoft-edge/eliminar-las-cookies-en-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener">Edge</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Responsable</h2>
+        <p>
+          El autor de esta web, publicada en Cloudflare Pages. Para cualquier duda o para ejercer tus derechos (acceso,
+          rectificación, supresión, oposición) escribe a través de
+          <a href="https://github.com/lupin72/perrosanxe/issues" target="_blank" rel="noopener">GitHub</a>. Si crees que
+          no hemos tratado bien tus datos, puedes reclamar ante la
+          <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.
+        </p>
+      </section>
+
+      <p class="lg-date">Última actualización: {updated}.</p>
+    </main>
+
+    <CookieBanner />
+  </body>
+</html>
+
+<style is:global>
+  html:has(body.legal),
+  body.legal {
+    height: auto;
+    overflow: auto;
+  }
+  .legal main {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 5vw, 4rem) clamp(1.1rem, 4vw, 2rem) 8rem;
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+  .legal a {
+    color: inherit;
+    text-decoration-color: var(--red);
+    text-underline-offset: 3px;
+  }
+  .legal a:hover {
+    color: var(--red);
+  }
+  .lg-back {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgb(244 241 239 / 0.4);
+    padding: 0.5em 0;
+  }
+  .legal h1 {
+    margin: 2.5rem 0 1rem;
+    font-weight: 800;
+    font-stretch: 75%;
+    font-size: clamp(3.2rem, 11vw, 7rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .legal h1 em {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-stretch: normal;
+    text-transform: none;
+    color: var(--red);
+  }
+  .lg-lead {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.35rem, 3vw, 1.7rem);
+    line-height: 1.3;
+    margin: 0 0 1rem;
+  }
+  .legal section {
+    border-top: 1px solid rgb(244 241 239 / 0.14);
+    padding-top: 1.4rem;
+    margin-top: 2.2rem;
+  }
+  .legal h2 {
+    margin: 0 0 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .legal p {
+    margin: 0 0 0.9rem;
+    opacity: 0.88;
+  }
+  .legal code {
+    font-size: 0.9em;
+  }
+  .lg-table {
+    overflow-x: auto;
+    margin: 0 0 1rem;
+  }
+  .legal table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .legal th,
+  .legal td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.6rem 0.8rem 0.6rem 0;
+    border-bottom: 1px solid rgb(244 241 239 / 0.1);
+  }
+  .legal th {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    font-weight: 600;
+  }
+  .legal .ck-prefs {
+    margin: 0.4rem 0 1.2rem;
+  }
+  .lg-date {
+    margin-top: 3rem !important;
+    font-size: 0.85rem;
+    opacity: 0.55 !important;
+  }
+</style>

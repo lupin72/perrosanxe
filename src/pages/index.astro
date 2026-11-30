@@ -4,8 +4,14 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
 import { reforms } from '../data/reforms';
+import CookieBanner from '../components/CookieBanner.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const url = new URL(base, Astro.site).href;
+const image = new URL(`${base}og.jpg`, Astro.site).href;
+const description =
+  'Todas las reformas aprobadas en España entre 2018 y 2026, una a una y con su norma en el BOE. Acaricia al perro y empieza el repaso.';
+const imageAlt = 'Perro Sanxe, un perro blanco con capa roja entre confeti, junto al texto «Gracias, perro.»';
 // Capítulos por año (reforms está en orden cronológico).
 const years = [...new Set(reforms.map((r) => r.year))].map((y) => ({
   y,
@@ -20,10 +26,24 @@ const years = [...new Set(reforms.map((r) => r.year))].map((y) => ({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Gracias, perro.</title>
-    <meta name="description" content="Un agradecimiento a Perro Sanxe. Acarícialo y descubre todas las reformas." />
+    <meta name="description" content={description} />
     <meta name="theme-color" content="#0e0d0f" />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gracias, perro." />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content={url} />
     <meta property="og:title" content="Gracias, perro." />
-    <meta property="og:description" content="Acarícialo y descubre todas las reformas." />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Gracias, perro." />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preload" href={`${base}models/cane.glb`} as="fetch" crossorigin />
   </head>
@@ -113,8 +133,11 @@ const years = [...new Set(reforms.map((r) => r.year))].map((y) => ({
           </section>
         ))}
         <p class="ix-foot">Datos: Boletín Oficial del Estado (BOE). Cada título enlaza a su norma.</p>
+        <button type="button" class="ck-prefs" data-cookie-prefs>Cookies</button>
       </div>
     </dialog>
+
+    <CookieBanner />
 
     <div id="loader" aria-live="polite">
       <div class="loader-num"><span id="loader-num">0</span>%</div>

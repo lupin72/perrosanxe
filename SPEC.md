@@ -6,7 +6,7 @@ Prima di ogni modifica: rileggere questo file. Dopo: verificare i punti toccati.
 ## Concept
 
 - Sito per ringraziare Pedro Sánchez ("Perro Sanxe"). Livello Awwwards: "WOW, super WOW", ottima tipografia, animazioni da 10.
-- Stack: Astro (static), three.js, GSAP. Repo pubblico GitHub, deploy su GitHub Pages.
+- Stack: Astro (static), three.js, GSAP. Repo pubblico GitHub, deploy su **Cloudflare Pages** con dominio **https://graciasperro.es** (www → senza www) e il sito **in root** (`base: '/'`, niente sottocartella `/perrosanxe/`). Tutti i percorsi passano da `import.meta.env.BASE_URL`.
 - Flusso:
   1. Si apre con il modello 3D del cane, che si può ruotare trascinando.
   2. Click → la testa si apre ed escono tutte le riforme: **solo titoli**, con tipografia cool.
@@ -100,6 +100,21 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 - Il pulsante «Acarícialo / o arrástralo para girarlo» non deve coprire il cane. Sta in basso a sinistra, nella stessa cella del contatore (non sono mai visibili insieme).
 - **Marquee durante lo show** (solo mentre scorrono le riforme, entra con il contatore ed esce alla chiusura): striscia sottile in alto con **solo** «Datos: Boletín Oficial del Estado (BOE)» ripetuto. Niente frase sulla coalizione, niente elenco dei partiti. Testo piccolo, scorrimento CSS lineare solo con `transform` (mai competere con i titoli delle riforme).
 
+## Analytics e cookie
+
+- Google Tag Manager `GTM-NJD7NTRT` (snippet del cliente: `gtm.js` + `gtag('js', …)`).
+- **Niente analytics prima del consenso** (GDPR, linee guida AEPD): Consent Mode v2 con tutto `denied` di default, e `gtm.js` si carica **solo** dopo «Aceptar». La scelta resta in `localStorage`.
+- Banner in spagnolo, in basso, piccolo e coerente con l'interfaccia: «Aceptar» e «Rechazar» con lo **stesso peso visivo** (AEPD: rifiutare facile quanto accettare). Non copre il cane in modo permanente: sparisce appena si sceglie.
+- La scelta si cambia in ogni momento dal pulsante «Cookies» in fondo all'indice delle riforme e dalla pagina dei cookie. Se si ritira il consenso si cancellano i cookie `_ga*`.
+- Il testo del banner deve far capire **cosa** si raccoglie (visite in forma aggregata, non chi sei), **chi** lo fa (Google Analytics), che **senza consenso non parte nulla** e la web funziona uguale, quanto durano i cookie, che si può cambiare idea, con link a «Más información».
+- **Pagina `/cookies/`** (spagnolo, stile del sito, scorrevole): cosa sono i cookie, quali usiamo (tabella: nome, fornitore, finalità, durata), base giuridica (consenso), Google come terzo e trasferimento negli USA (EU-US Data Privacy Framework), come cambiare scelta (pulsante sulla pagina) e come cancellarli dal browser, responsabile, data di aggiornamento, link per tornare al cane.
+
+## Condivisione e SEO
+
+- Description (spagnolo, ≤ 160 caratteri) uguale per `<meta name="description">`, Open Graph e Twitter.
+- Immagine di condivisione `public/og.jpg` 1200×630: il cane 3D vero (render del modello), «Gracias, perro.» con la tipografia del sito, scritta di sfondo «Perro Sanxe» a contorno, dominio graciasperro.es. Con `og:image:alt`.
+- Meta completi: canonical, `og:type`, `og:url`, `og:site_name`, `og:locale` `es_ES`, `twitter:card` `summary_large_image`. URL assoluti su https://graciasperro.es.
+
 ## Storico richieste (testuali)
 
 1. Sito per ringraziare Pedro Sánchez… WOW, super WOW, ottima tipografia, animazioni da 10. Astro, GitHub pubblico.
@@ -123,3 +138,8 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 19. Togliere la DANA. Mancano il decreto Maricarmen e un altro aumento del salario minimo, approvati dalla Diputación Permanente.
 20. (30/11/2026) «Ti sembra WOW da premio?» → nuovo branch con la nuova release (show guidabile, cane vivo, indice finale con fonti BOE).
 21. Merge della v2 su main. Poi: prova su mobile, togli l'Aquarius, elimina il branch.
+22. Mettere gli analytics (GTM-NJD7NTRT) e uno script per il banner cookie.
+23. Fare la pagina dei cookie ed estendere il messaggio del banner (così non si capisce).
+24. Il sito si apre in una sottocartella: metterlo in root. Pubblicarlo su Cloudflare.
+25. Dominio graciasperro.es da collegare a Cloudflare.
+26. Preparare un'immagine di condivisione e una description SEO.
