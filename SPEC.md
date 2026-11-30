@@ -90,7 +90,7 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 ## UI
 
 - Il pulsante «Acarícialo / o arrástralo para girarlo» non deve coprire il cane. Sta in basso a sinistra, nella stessa cella del contatore (non sono mai visibili insieme).
-- **Marquee durante lo show** (solo mentre scorrono le riforme, entra con il contatore ed esce alla chiusura): striscia sottile in alto con «Datos: Boletín Oficial del Estado (BOE)» e «Leyes aprobadas gracias al apoyo de los partidos de la coalición». Testo piccolo, scorrimento CSS lineare solo con `transform` (mai competere con i titoli delle riforme).
+- **Marquee durante lo show** (solo mentre scorrono le riforme, entra con il contatore ed esce alla chiusura): striscia sottile in alto con «Datos: Boletín Oficial del Estado (BOE)» e «Leyes aprobadas gracias al apoyo de…» seguito dall'**elenco dei partiti che hanno sostenuto la maggioranza** (moción de censura 2018, investiduras 2020 e 2023): PSOE, Unidas Podemos, Sumar, ERC, EH Bildu, PNV, Junts, PDeCAT, BNG, Compromís, Más País, Nueva Canarias, Coalición Canaria, Teruel Existe. Testo piccolo, scorrimento CSS lineare solo con `transform` (mai competere con i titoli delle riforme).
 
 ## Storico richieste (testuali)
 
@@ -108,3 +108,4 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 12. «Ábrele la cabeza» può essere mal interpretato.
 13. «Mira qué tiene en la cabeza»: peggio andiamo. Usare «Acarícialo».
 14. Marquee durante la presentazione: i dati vengono dal BOE e le leggi sono state approvate grazie al supporto dei partiti di coalizione.
+15. Nel marquee: l'elenco dei partiti che hanno appoggiato la maggioranza.

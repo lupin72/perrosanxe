@@ -292,7 +292,7 @@ button {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: marquee 40s linear infinite;
+  animation: marquee 75s linear infinite;
   animation-play-state: paused;
 }
 #marquee.on .mq-track {
@@ -301,10 +301,20 @@ button {
 .mq-group {
   display: flex;
   flex-shrink: 0;
+  min-width: 100vw; /* el bucle no deja huecos ni en pantallas muy anchas */
 }
-.mq-group span {
+/* tras «apoyo de» la lista de partidos, más clara y separada por puntos */
+.mq-group > span {
   padding-inline: 1.4em;
   opacity: 0.75;
+}
+.mq-group > span.mq-p {
+  padding-inline: 0;
+  opacity: 1;
+}
+.mq-group b {
+  padding-inline: 0.8em;
+  color: var(--red);
 }
 .mq-group i {
   font-style: normal;
@@ -505,8 +515,15 @@ button {
     text-align: center;
   }
   .mq-group[aria-hidden],
-  .mq-group span:nth-of-type(n + 3),
-  .mq-group i:nth-of-type(n + 2) {
+  .mq-group i:last-child {
     display: none;
+  }
+  .mq-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.4em;
+  }
+  .mq-track {
+    width: auto;
   }
 }
