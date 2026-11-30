@@ -6,6 +6,13 @@ import '../styles/global.css';
 import { reforms } from '../data/reforms';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// Capítulos por año (reforms está en orden cronológico).
+const years = [...new Set(reforms.map((r) => r.year))].map((y) => ({
+  y,
+  first: reforms.findIndex((r) => r.year === y),
+  items: reforms.filter((r) => r.year === y),
+}));
+const sourceLabel = (url: string) => (new URL(url).hostname.endsWith('boe.es') ? 'BOE' : 'La Moncloa');
 ---
 
 <!doctype html>
@@ -26,6 +33,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       <span>Perro</span>
       <span>Sanxe</span>
     </div>
+
+    <div id="year" aria-hidden="true"><span></span></div>
 
     <canvas id="gl" aria-label="Modelo 3D de Perro Sanxe. Arrástralo para girarlo." role="img"></canvas>
 
@@ -61,9 +70,17 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     </div>
 
     <div class="hud">
-      <div id="counter" aria-hidden="true">
-        <span id="counter-num">01</span><span class="of">/ {String(reforms.length).padStart(2, '0')}</span>
-        <span class="bar"><span id="bar"></span></span>
+      <div id="counter">
+        <span id="counter-num" aria-hidden="true">01</span><span class="of" aria-hidden="true">/ {String(reforms.length).padStart(2, '0')}</span>
+        <div id="timeline" role="group" aria-label="Ir a un año">
+          {years.map(({ y, first, items }) => (
+            <button class="yr" type="button" data-first={first} data-count={items.length} style={`flex-grow:${items.length}`} aria-label={`Ir a ${y}`}>
+              <span class="yr-track"><span class="yr-fill"></span></span>
+              <span class="yr-label">’{String(y).slice(2)}</span>
+            </button>
+          ))}
+        </div>
+        <p class="nav-hint"><span class="hint-mouse">Rueda o ← → para navegar</span><span class="hint-touch">Desliza para navegar</span></p>
       </div>
       <button id="open" type="button">
         <span class="dot"></span>
@@ -71,7 +88,34 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         <span class="sub">o arrástralo para girarlo</span>
       </button>
       <button id="skip" type="button">Saltar <span aria-hidden="true">→</span></button>
+      <button id="index-btn" type="button">Todas las reformas <span aria-hidden="true">↗</span></button>
     </div>
+
+    <dialog id="index" aria-labelledby="index-title">
+      <header class="ix-head">
+        <h2 id="index-title">Todas las <em>reformas</em></h2>
+        <p class="ix-count">{reforms.length} reformas · {years[0].y}–{years.at(-1)!.y}</p>
+        <button id="index-close" type="button" autofocus>Cerrar <span aria-hidden="true">✕</span></button>
+      </header>
+      <div class="ix-body">
+        {years.map(({ y, first, items }) => (
+          <section class="ix-year">
+            <h3>{y}</h3>
+            <ol start={first + 1}>
+              {items.map((r) => (
+                <li>
+                  <a href={r.source} target="_blank" rel="noopener">
+                    <span class="ix-title">{r.title}</span>
+                    <span class="ix-src">{sourceLabel(r.source)} <span aria-hidden="true">↗</span></span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+        <p class="ix-foot">Datos: Boletín Oficial del Estado (BOE). Cada título enlaza a su norma.</p>
+      </div>
+    </dialog>
 
     <div id="loader" aria-live="polite">
       <div class="loader-num"><span id="loader-num">0</span>%</div>

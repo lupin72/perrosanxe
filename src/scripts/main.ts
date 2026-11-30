@@ -27,8 +27,7 @@ const IN_STAGGER = 0.3; // máximo desfase total entre la primera y la última p
 const IN_END = IN_D + IN_STAGGER; // 1.1 s: todas las palabras ya están en su sitio
 const HOLD = 1.0; // título quieto y legible
 const OUT_AT = IN_END + HOLD; // 2.1 s: empieza la salida
-const OUT_D = 0.35; // + stagger de salida <= 0.05 → ha salido a 2.5 s
-const STEP = 2.5; // la siguiente entra cuando la anterior ya no está
+const OUT_D = 0.35; // + stagger de salida → ha salido hacia 2.5 s; la siguiente entra solo entonces
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -47,7 +46,16 @@ const openLabel = $('#open .label');
 const skipBtn = $<HTMLButtonElement>('#skip');
 const counter = $('#counter');
 const counterNum = $('#counter-num');
-const bar = $('#bar');
+const yearEl = $('#year');
+const yearSpan = $('#year span');
+const segments = [...document.querySelectorAll<HTMLButtonElement>('#timeline .yr')].map((btn) => ({
+  btn,
+  fill: btn.querySelector<HTMLElement>('.yr-fill')!,
+  first: Number(btn.dataset.first),
+  count: Number(btn.dataset.count),
+}));
+const indexBtn = $<HTMLButtonElement>('#index-btn');
+const indexDlg = $<HTMLDialogElement>('#index');
 const thanks = $('#thanks');
 const loader = $('#loader');
 const loaderNum = $('#loader-num');
@@ -126,6 +134,13 @@ const dogMeshes: THREE.Object3D[] = [];
 
 // Animado con GSAP; el bucle de render los aplica.
 const head = { lift: 0, bob: 0, spin: 0, spinSpeed: 0 };
+// Perro vivo (SPEC · Release v2): cola, orejas e inclinación de cabeza. Pivotes creados en boot().
+let tailPivot: THREE.Object3D | null = null;
+let ears: { pivot: THREE.Object3D; side: number }[] = [];
+let hovering = false;
+let hover = 0; // 0..1 suavizado
+let pet = 0; // ilusión puntual (caricia), decae sola
+let wagPhase = 0;
 const framing = { ty: 1.3, zoom: 1 };
 let baseDist = 9.5;
 
@@ -183,6 +198,15 @@ renderer.setAnimationLoop(() => {
   head.spin += head.spinSpeed * dt;
   headPivot.rotation.y = head.spin + look.x;
   headPivot.rotation.x = look.y;
+
+  // Cola, orejas e inclinación: tranquilo en reposo, contento con el puntero encima o al acariciarlo.
+  hover += ((state === 'idle' && hovering ? 1 : 0) - hover) * Math.min(1, dt * 5);
+  pet = Math.max(0, pet - dt * 0.5);
+  const joy = reduceMotion ? 0 : Math.min(1, Math.max(hover, pet, state === 'show' ? 0.5 : 0));
+  wagPhase += dt * (4 + 13 * joy);
+  if (tailPivot) tailPivot.rotation.y = Math.sin(wagPhase) * (reduceMotion ? 0 : 0.1 + 0.4 * joy);
+  for (const { pivot, side } of ears) pivot.rotation.z = side * (0.2 * hover + Math.sin(wagPhase * 0.5) * 0.05 * joy);
+  if (state === 'idle') headPivot.rotation.z = hover * 0.16;
   headPivot.position.y = NECK_Y + head.lift + Math.sin(t * 2.4) * 0.05 * head.bob;
 
   // Respiración
@@ -223,22 +247,74 @@ canvas.addEventListener('pointerup', (e) => {
 addEventListener('pointermove', (e) => {
   pointer.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
   if (state === 'idle' && !down && e.pointerType === 'mouse') {
-    canvas.style.cursor = hitsDog(e.clientX, e.clientY) ? 'pointer' : '';
-  }
+    hovering = hitsDog(e.clientX, e.clientY);
+    canvas.style.cursor = hovering ? 'pointer' : '';
+  } else if (e.pointerType === 'mouse') hovering = false;
 });
 openBtn.addEventListener('click', () => state === 'idle' && open());
 skipBtn.addEventListener('click', () => state === 'show' && skip());
+
+// Navegación del show: rueda, swipe vertical, flechas y la línea de años.
+const NEXT_KEYS = new Set(['ArrowRight', 'ArrowDown', 'PageDown']);
+const PREV_KEYS = new Set(['ArrowLeft', 'ArrowUp', 'PageUp']);
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state === 'show') skip();
+  if (state !== 'show') return;
+  if (e.key === 'Escape') skip();
+  else if (NEXT_KEYS.has(e.key)) step(1);
+  else if (PREV_KEYS.has(e.key)) step(-1);
+  else return;
+  e.preventDefault();
 });
+// Un gesto de trackpad dispara decenas de eventos: uno solo cuenta, luego hay que soltar un momento.
+let wheelLock = 0;
+addEventListener(
+  'wheel',
+  (e) => {
+    if (state !== 'show' || Math.abs(e.deltaY) < 12) return;
+    const now = performance.now();
+    if (now > wheelLock) step(Math.sign(e.deltaY));
+    wheelLock = now + 450;
+  },
+  { passive: true },
+);
+let touch: { x: number; y: number } | null = null;
+addEventListener('touchstart', (e) => { touch = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+addEventListener('touchend', (e) => {
+  if (!touch || state !== 'show') return;
+  const dx = e.changedTouches[0].clientX - touch.x;
+  const dy = e.changedTouches[0].clientY - touch.y;
+  touch = null;
+  if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.3) step(dy < 0 ? 1 : -1);
+});
+segments.forEach(({ btn, first }) => btn.addEventListener('click', () => goTo(first)));
+
+// Índice final con las fuentes
+indexBtn.addEventListener('click', () => {
+  if (state !== 'idle') return;
+  indexDlg.showModal();
+  indexDlg.scrollTop = 0;
+  if (!reduceMotion) {
+    gsap.fromTo(indexDlg, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+    gsap.fromTo(
+      indexDlg.querySelectorAll('.ix-head > *, .ix-year'),
+      { yPercent: 40, opacity: 0 },
+      { yPercent: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.04, clearProps: 'transform,opacity' },
+    );
+  }
+});
+$('#index-close').addEventListener('click', () => indexDlg.close());
 
 /* ------------------------------------------------------------------ */
 /* Reformas                                                            */
 /* ------------------------------------------------------------------ */
 
-let showTl: gsap.core.Timeline | null = null;
-type Entry = { tl: gsap.core.Timeline; split?: SplitText; el: HTMLElement };
+type Entry = { i: number; tl: gsap.core.Timeline; split?: SplitText; el: HTMLElement; leave?: boolean };
 const live = new Set<Entry>();
+const total = reforms.length;
+let cur = -1; // reforma en pantalla
+let curEntry: Entry | null = null;
+let ready: Entry | null = null; // la siguiente, ya montada y en pausa
+let pending: number | null = null; // destino pedido por quien mira
 
 function makeReform(title: string, year: number, i: number) {
   const el = document.createElement('div');
@@ -268,13 +344,19 @@ function prepareReform(i: number): Entry {
     paused: true,
     defaults: { force3D: true },
     onComplete: () => {
-      entry.split?.revert();
-      el.remove();
-      live.delete(entry);
+      discard(entry);
+      if (entry === curEntry) {
+        curEntry = null;
+        advance();
+      }
     },
   });
-  const entry: Entry = { tl, el };
+  const entry: Entry = { i, tl, el };
   live.add(entry);
+  // Navegación pedida durante la entrada: espera a que el título llegue y entonces sale.
+  tl.call(() => { if (entry.leave) leave(entry); }, [], IN_END);
+  // La siguiente se monta cuando esta ya está quieta, nunca durante una animación de texto.
+  tl.call(() => { if (!entry.leave) ensureReady(pending ?? i + 1); }, [], IN_END + 0.1);
 
   tl.set(el, { visibility: 'visible' }, 0);
   tl.from(meta, { yPercent: 100, opacity: 0, duration: IN_D, ease: 'expo.out' }, 0.05);
@@ -304,41 +386,103 @@ function prepareReform(i: number): Entry {
   return entry;
 }
 
-function buildShow() {
-  const total = reforms.length;
-  const tl = gsap.timeline({ onComplete: close });
-  gsap.set(bar, { scaleX: 0 });
-  tl.to(bar, { scaleX: 1, duration: total * STEP, ease: 'none' }, 0);
+function discard(e: Entry) {
+  e.tl.kill();
+  e.split?.revert();
+  e.el.remove();
+  live.delete(e);
+}
+
+function ensureReady(i: number) {
+  if (i >= total || ready?.i === i) return;
+  if (ready) discard(ready);
+  ready = prepareReform(i);
+}
+
+// Cuando un título ha salido del todo entra el siguiente (o el pedido): nunca dos en movimiento.
+function advance() {
+  const target = pending ?? cur + 1;
+  pending = null;
+  if (target >= total) return close();
+  if (ready?.i === target) return start(ready);
+  // No estaba montada: se monta ahora y arranca en el frame siguiente.
+  ensureReady(target);
+  const e = ready!;
+  requestAnimationFrame(() => { if (state === 'show' && ready === e) start(e); });
+}
+
+function start(e: Entry) {
+  ready = null;
+  cur = e.i;
+  curEntry = e;
+  if (pending === cur) pending = null;
+  else if (pending !== null) e.leave = true;
+  counterNum.textContent = String(cur + 1).padStart(2, '0');
+  segments.forEach(({ btn, fill, first, count }) => {
+    const p = Math.min(1, Math.max(0, (cur + 1 - first) / count));
+    btn.classList.toggle('on', cur >= first && cur < first + count);
+    gsap.to(fill, { scaleX: p, duration: 0.6, ease: 'power2.out', overwrite: true });
+  });
+  showYear(reforms[cur].year);
+  e.tl.play();
+  emit(16, 0.8);
+}
+
+// Ir a una reforma (o a `total` = final). Respeta la escaleta: si el título actual está entrando,
+// sale en cuanto llega; si está quieto, sale ya; si ya está saliendo, basta con cambiar el destino.
+function goTo(target: number) {
+  if (state !== 'show') return;
+  target = Math.max(0, Math.min(total, target));
+  if (target === (pending ?? cur)) return;
+  pending = target;
+  const e = curEntry;
+  if (!e) return;
+  const t = e.tl.time();
+  if (t < IN_END) e.leave = true;
+  else if (t < OUT_AT) leave(e);
+}
+
+// El título está quieto: se monta el destino ahora y la salida empieza en el frame siguiente,
+// así el frame que arranca una animación no tiene que maquetar nada.
+function leave(e: Entry) {
+  e.leave = true;
+  if (pending !== null) ensureReady(pending);
+  requestAnimationFrame(() => { if (e === curEntry && e.tl.time() < OUT_AT) e.tl.time(OUT_AT); });
+}
+const step = (d: number) => goTo((pending ?? cur) + d);
+
+let shownYear = 0;
+function showYear(y: number) {
+  if (y === shownYear) return;
+  const dir = y > shownYear ? 1 : -1;
+  const first = shownYear === 0;
+  shownYear = y;
+  gsap.killTweensOf(yearSpan);
+  const tl = gsap.timeline();
+  if (!first) tl.to(yearSpan, { yPercent: -100 * dir, opacity: 0, duration: 0.35, ease: 'power3.in' });
+  tl.call(() => { yearSpan.textContent = String(y); });
+  tl.fromTo(yearSpan, { yPercent: 100 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1, ease: 'expo.out' });
+}
+
+function startShow() {
+  state = 'show';
   // solo en dev: ?from=N empieza el show en la reforma N (para revisar un título concreto)
   const from = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('from')) || 0 : 0;
-  let next = prepareReform(from);
-  reforms.forEach((_, i) => {
-    if (i < from) return;
-    tl.call(
-      () => {
-        counterNum.textContent = String(i + 1).padStart(2, '0');
-        next.tl.play();
-        emit(16, 0.8);
-      },
-      [],
-      (i - from) * STEP,
-    );
-    // La siguiente se monta cuando esta ya está quieta, nunca durante una animación de texto.
-    if (i + 1 < total) tl.call(() => { next = prepareReform(i + 1); }, [], (i - from) * STEP + IN_END + 0.1);
-  });
-  return tl;
+  pending = from;
+  ensureReady(from);
+  requestAnimationFrame(advance);
 }
 
 function clearShow() {
-  showTl?.kill();
-  showTl = null;
-  live.forEach(({ tl, split, el }) => {
-    tl.kill();
-    split?.revert();
-    el.remove();
-  });
-  live.clear();
+  live.forEach(discard);
+  cur = -1;
+  curEntry = ready = null;
+  pending = null;
+  shownYear = 0;
+  gsap.killTweensOf(yearSpan);
+  gsap.set(fillsOf(), { scaleX: 0 });
 }
+const fillsOf = () => segments.map((s) => s.fill);
 
 /* ------------------------------------------------------------------ */
 /* Secuencias                                                          */
@@ -351,14 +495,14 @@ function open() {
   controls.autoRotate = false;
   canvas.style.cursor = '';
   const tl = gsap.timeline({
-    onComplete: () => {
-      state = 'show';
-      showTl = buildShow();
-    },
+    onComplete: startShow,
   });
+  pet = 1;
+  hovering = false;
 
   // Esconder lo anterior
   tl.to(openBtn, { autoAlpha: 0, y: 20, duration: 0.4, ease: 'power2.in' }, 0);
+  tl.to(indexBtn, { autoAlpha: 0, duration: 0.3 }, 0);
   if (thanksSplit) {
     const { t1, t2 } = thanksSplit;
     tl.to([...t1.chars, ...t2.chars], { yPercent: -110, opacity: 0, duration: 0.4, ease: 'power2.in', stagger: 0.015 }, 0);
@@ -367,7 +511,9 @@ function open() {
 
   // Encuadre: la cámara se aleja y sube para que quepa la cabeza abierta
   tl.to(framing, { ty: 1.85, zoom: 1.28, duration: 1.4, ease: 'power3.inOut' }, 0.1);
-  tl.to(bgtype, { opacity: 0.25, duration: 1.4, ease: 'power3.inOut' }, 0.1);
+  // Durante el show el fondo es el año en curso, no «Perro Sanxe»
+  tl.to(bgtype, { opacity: 0, duration: 1.2, ease: 'power3.inOut' }, 0.1);
+  tl.set(yearEl, { autoAlpha: 1 }, 0.1);
 
   // Anticipación (squash) y pop
   tl.to(dogRoot.scale, { x: 1.05, y: 0.9, z: 1.05, duration: 0.28, ease: 'power2.in' }, 0.25);
@@ -382,25 +528,27 @@ function open() {
   tl.to(veil, { opacity: 1, duration: 1, ease: 'power2.inOut' }, 'pop+=0.5');
 
   // HUD
-  tl.to(counter, { opacity: 1, duration: 0.5 }, 'pop+=0.4');
+  tl.to(counter, { autoAlpha: 1, duration: 0.5 }, 'pop+=0.4');
   tl.call(() => marquee.classList.add('on'), [], 'pop+=0.4');
   tl.to(marquee, { autoAlpha: 1, duration: 0.6 }, 'pop+=0.4');
   tl.set(skipBtn, { visibility: 'visible' }, 'pop+=0.4');
   tl.to(skipBtn, { opacity: 1, duration: 0.5 }, 'pop+=0.4');
 }
 
+let skipping = false;
 function skip() {
-  if (!showTl) return;
+  if (skipping) return;
+  skipping = true;
   gsap.to(stage, {
     opacity: 0,
     duration: 0.3,
     onComplete: () => {
       clearShow();
       gsap.set(stage, { opacity: 1 });
+      skipping = false;
       close();
     },
   });
-  showTl.pause();
   live.forEach(({ tl }) => tl.pause());
 }
 
@@ -415,7 +563,9 @@ function close() {
     },
   });
 
-  tl.to([counter, skipBtn], { opacity: 0, duration: 0.4 }, 0);
+  tl.to(counter, { autoAlpha: 0, duration: 0.4 }, 0);
+  tl.to(skipBtn, { opacity: 0, duration: 0.4 }, 0);
+  tl.to(yearEl, { autoAlpha: 0, duration: 0.6 }, 0);
   tl.to(marquee, { autoAlpha: 0, duration: 0.4, onComplete: () => marquee.classList.remove('on') }, 0);
   tl.to(veil, { opacity: 0, duration: 0.8, ease: 'power2.inOut' }, 0);
   tl.set(skipBtn, { visibility: 'hidden' });
@@ -445,6 +595,7 @@ function close() {
 
   tl.call(() => { openLabel.textContent = 'Acarícialo otra vez'; });
   tl.fromTo(openBtn, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out' });
+  tl.fromTo(indexBtn, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out' }, '<0.1');
 }
 
 function showThanks() {
@@ -523,7 +674,26 @@ async function boot() {
   });
   dogRoot.add(model);
 
+  // Pivotes (la geometría del GLB está en coordenadas de mundo, con nodos en el origen):
+  // la cola gira donde sale del cuerpo, las orejas colgantes desde arriba.
+  const tail = model.getObjectByName('tail');
+  if (tail) tailPivot = pivotAt(tail, 0.49, 0.49, -0.3);
+  ears = (['ear1', 'ear-1'] as const).flatMap((name, k) => {
+    const ear = model.getObjectByName(name);
+    const side = k === 0 ? 1 : -1;
+    return ear ? [{ pivot: pivotAt(ear, 0.62 * side, 2.4, -0.09), side }] : [];
+  });
+
   intro();
+}
+
+function pivotAt(obj: THREE.Object3D, x: number, y: number, z: number) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  obj.parent!.add(g);
+  g.add(obj);
+  obj.position.set(-x, -y, -z);
+  return g;
 }
 
 // El GLB trae el rojo como #E13468 (frambuesa). Rojo del logo PSOE: #E30613 (sRGB).
@@ -565,6 +735,7 @@ function intro() {
   tl.to(dogRoot.rotation, { y: 0, duration: 1.8, ease: 'expo.out' }, 0.95);
   tl.call(() => emit(90, 0.9), [], 1.1);
   tl.fromTo(openBtn, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 1.7);
+  tl.fromTo(indexBtn, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 1.8);
 }
 
 gsap.set(loader, { clipPath: 'inset(0 0 0% 0)' });
