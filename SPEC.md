@@ -1,0 +1,88 @@
+# Gracias, perro — Spec
+
+Fonte unica dei requisiti. Ogni richiesta del cliente finisce qui **prima** di toccare il codice.
+Prima di ogni modifica: rileggere questo file. Dopo: verificare i punti toccati.
+
+## Concept
+
+- Sito per ringraziare Pedro Sánchez ("Perro Sanxe"). Livello Awwwards: "WOW, super WOW", ottima tipografia, animazioni da 10.
+- Stack: Astro (static), three.js, GSAP. Repo pubblico GitHub, deploy su GitHub Pages.
+- Flusso:
+  1. Si apre con il modello 3D del cane, che si può ruotare trascinando.
+  2. Click → la testa si apre ed escono tutte le riforme: **solo titoli**, con tipografia cool.
+  3. Alla fine la testa si chiude, il modello torna allo stato iniziale e sopra compare «Gracias, perro.».
+
+## Testi e brand
+
+- Niente logo «Perro Sanxe» e niente «Perro Sanxe» nel preloader: resta **solo come scritta di sfondo**.
+- Niente «Un agradecimiento».
+- «Gracias, perro.» su **una sola riga**, **senza sottolineato**.
+
+## Contenuti — riforme
+
+- Tutte le leggi e iniziative di rilievo **dal 2018 al 2026**, in ordine cronologico (`src/data/reforms.ts`).
+- Ogni voce ha una fonte verificata (`source`), preferibilmente BOE o La Moncloa.
+- Escluse:
+  - Vaccinazione COVID: era un affare mondiale, non una riforma del governo.
+  - Settimana di 37,5 ore: respinta dal Congreso.
+
+## Animazioni dei testi — REQUISITO RIPETUTO PIÙ VOLTE
+
+La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati, a tratti non si leggono». Deve essere super fluido.
+
+### Tempi (per ogni riforma, costanti in `src/scripts/main.ts`)
+
+| Fase | Intervallo | Regola |
+|---|---|---|
+| Entrata | 0 → 1,1 s | parole che salgono in maschera (0,8 s expo.out, stagger totale ≤ 0,3 s) |
+| **Pausa di lettura** | 1,1 → 2,1 s | **titolo completamente fermo**: zero trasformazioni |
+| Uscita | 2,1 → 2,5 s | parole che escono in maschera (0,35 s power3.in) |
+| Riforma successiva | 2,5 s | entra solo **dopo** che la precedente è uscita: mai due titoli in movimento sovrapposti |
+
+- L'uscita **non** deve mai iniziare prima che l'ultima parola sia arrivata. Il bug storico era questo: l'uscita partiva a 1,3 s con l'ultima lettera ancora in entrata fino a 1,45 s, quindi il titolo non era mai fermo.
+- Per allungare o accorciare lo show si cambia `HOLD`, mantenendo `STEP` uguale a `OUT_AT + OUT_D + stagger`.
+
+### Fluidità — vietato
+
+- Animare `scale`, `rotation`, `rotationX/Y`, `skew`, `blur`, `filter`, peso, tracking o `font-size` su testi grandi. Rasterizzano di nuovo il testo a ogni frame, lo sfocano o lo deformano.
+- Derive lente (es. 1 px ogni tanto): su testi giganti si vedono tremolare a scatti.
+- Animazione lettera per lettera sui titoli delle riforme: troppi layer GPU. Si anima **per parola**.
+- Creare il DOM o fare SplitText nel frame in cui parte l'animazione. La riforma successiva si prepara (DOM, SplitText, timeline in pausa) durante la pausa di lettura della precedente.
+- Animare lo `scale` delle scritte di sfondo (`.bgtype`): solo `opacity`.
+
+### Fluidità — obbligatorio
+
+- Solo `transform: translate` (yPercent) dentro maschere, più `opacity`.
+- `will-change: transform` sugli elementi animati dei titoli, così il testo si rasterizza una volta sola.
+- La maschera ha padding sufficiente per non tagliare accenti, discendenti e corsivo.
+- Verifica prima di dire «fatto»:
+  - misurare i frame (rAF + `long-animation-frame`) su almeno 25 s di show;
+  - controllare che durante la pausa nessuna parola abbia transform diverso dall'identità;
+  - fare screenshot.
+
+### Varianti tipografiche (ciclo di 4)
+
+- **v0:** condensata crema.
+- **v1:** serif corsiva rossa, entra dall'alto.
+- **v2:** larga crema.
+- **v3:** condensata rossa.
+
+## Modello 3D
+
+- La texture non deve sembrare pixelata.
+- Nessun riflesso rosso/rosa sul bianco del cane. Il controluce era rosso, ora è neutro. Restano rossi solo il mantello e il fiocco.
+
+## UI
+
+- Il pulsante «Ábrele la cabeza / o arrástralo para girarlo» non deve coprire il cane. Sta in basso a sinistra, nella stessa cella del contatore (non sono mai visibili insieme).
+
+## Storico richieste (testuali)
+
+1. Sito per ringraziare Pedro Sánchez… WOW, super WOW, ottima tipografia, animazioni da 10. Astro, GitHub pubblico.
+2. Togli Perro Sanxe come logo e nel preloader; lascialo come sfondo. Togli «un agradecimiento». La texture del 3D è pixelata.
+3. Gracias perro su una linea e togli il sottolineato.
+4. I tempi di GSAP non sono corretti, le scritte vanno a scatti e a tratti non si leggono. Super fluido, da Awwwards.
+5. La posizione del bottone abrelo/arrastralo crea problemi, trovane una migliore.
+6. Tutte le leggi e iniziative dal 2018 al 2026. Render dei testi a scatti. Riflesso rosso del cane: da dove viene?
+7. Verifica tutte le fonti. Elimina la vaccinazione. Ancora problemi di render nei font.
+8. (30/11/2026) Le animazioni dei testi vanno a scatti e hanno i tempi sbagliati. Tenere tutto in un doc di spec.

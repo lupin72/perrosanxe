@@ -189,7 +189,7 @@ button {
     font-size: clamp(3rem, calc(480vw / (var(--len) + 5)), 26vw);
   }
 }
-/* v2 · ancha, se abre desde el centro */
+/* v2 · ancha */
 .v2 .reform-title {
   font-weight: 800;
   font-stretch: 100%;
@@ -218,6 +218,10 @@ button {
 .v1 .reform-title .line {
   padding: 0.1em 0.14em 0.14em;
   margin: -0.06em 0 -0.06em;
+}
+/* capa propia desde que se crea: el texto se rasteriza una vez, no al empezar ni al acabar el tween */
+.reform-title .word {
+  will-change: transform;
 }
 
 /* ---------- gracias ---------- */

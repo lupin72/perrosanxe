@@ -19,8 +19,15 @@ const HEAD_LIFT = 1.05;
 const NECK_Y = 1.4;
 // Punto desde el que "salen" las reformas y los confeti.
 const NECK_POINT = new THREE.Vector3(0, 1.5, 0.1);
-// Segundos entre una reforma y la siguiente.
-const STEP = 1.8;
+// Escaleta de cada reforma (ver SPEC.md · Tiempos). Un título nunca se mueve mientras
+// el anterior sigue en pantalla, y entre la entrada y la salida está completamente quieto.
+const IN_D = 0.8; // duración de la entrada de cada palabra
+const IN_STAGGER = 0.3; // máximo desfase total entre la primera y la última palabra
+const IN_END = IN_D + IN_STAGGER; // 1.1 s: todas las palabras ya están en su sitio
+const HOLD = 1.0; // título quieto y legible
+const OUT_AT = IN_END + HOLD; // 2.1 s: empieza la salida
+const OUT_D = 0.35; // + stagger de salida <= 0.05 → ha salido a 2.5 s
+const STEP = 2.5; // la siguiente entra cuando la anterior ya no está
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -300,8 +307,8 @@ addEventListener('keydown', (e) => {
 /* ------------------------------------------------------------------ */
 
 let showTl: gsap.core.Timeline | null = null;
-// Cada título vive en su propia timeline; se construye justo cuando le toca.
-const live = new Set<{ tl: gsap.core.Timeline; split?: SplitText; el: HTMLElement }>();
+type Entry = { tl: gsap.core.Timeline; split?: SplitText; el: HTMLElement };
+const live = new Set<Entry>();
 
 function makeReform(title: string, year: number, i: number) {
   const el = document.createElement('div');
@@ -321,16 +328,14 @@ function makeReform(title: string, year: number, i: number) {
   return { el, meta, h };
 }
 
-// Solo transform y opacity: nada de blur, peso o tracking animados,
-// que obligan al navegador a recalcular y repintar textos enormes en cada frame.
-const IN = 1.0; // entrada
-const OUT = STEP - 0.5; // empieza la salida; entre medias el título se lee quieto
-
-function playReform(i: number) {
+// Se prepara con antelación (DOM + SplitText + timeline en pausa) mientras el título anterior
+// está quieto: así el frame en que arranca la animación no tiene que medir ni maquetar nada.
+// Solo transform y opacity, y se anima por palabras (pocas capas), nunca letra a letra.
+function prepareReform(i: number): Entry {
   const { title, year } = reforms[i];
   const { el, meta, h } = makeReform(title, year, i);
-  const entry: { tl: gsap.core.Timeline; split?: SplitText; el: HTMLElement } = { tl: gsap.timeline(), el };
   const tl = gsap.timeline({
+    paused: true,
     defaults: { force3D: true },
     onComplete: () => {
       entry.split?.revert();
@@ -338,31 +343,28 @@ function playReform(i: number) {
       live.delete(entry);
     },
   });
-  entry.tl = tl;
+  const entry: Entry = { tl, el };
   live.add(entry);
 
   tl.set(el, { visibility: 'visible' }, 0);
-  tl.from(meta, { yPercent: 100, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0.1);
-  tl.to(meta, { opacity: 0, duration: 0.3, ease: 'power1.in' }, OUT);
+  tl.from(meta, { yPercent: 100, opacity: 0, duration: IN_D, ease: 'expo.out' }, 0.05);
+  tl.to(meta, { opacity: 0, duration: OUT_D, ease: 'power1.in' }, OUT_AT);
 
   if (reduceMotion) {
-    tl.from(h, { opacity: 0, duration: 0.4 }, 0).to(h, { opacity: 0, duration: 0.35 }, OUT);
-    return;
+    tl.from(h, { opacity: 0, duration: 0.4 }, 0).to(h, { opacity: 0, duration: OUT_D }, OUT_AT);
+    return entry;
   }
 
-  // Todas las variantes son letras que corren dentro de una máscara: solo traslación vertical.
-  // Sin rotaciones, escalas ni derivas lentas, que hacen temblar o emborronar los glifos grandes.
-  const split = new SplitText(h, { type: 'lines,words,chars', mask: 'lines', linesClass: 'line' });
+  const split = new SplitText(h, { type: 'lines,words', mask: 'lines', linesClass: 'line', wordsClass: 'word' });
   entry.split = split;
-  const chars = split.chars;
-  // El stagger total no pasa de ~0.45 s, sea cual sea la longitud del título.
-  const each = Math.min(0.028, 0.45 / chars.length);
-  const v = i % 4;
-  const dir = v === 1 ? -1 : 1; // la serif entra desde arriba, las demás desde abajo
-  const from = v === 2 ? 'center' : 'start';
+  const words = split.words;
+  const dir = i % 4 === 1 ? -1 : 1; // la serif entra desde arriba, las demás desde abajo
+  const each = words.length > 1 ? Math.min(0.08, IN_STAGGER / (words.length - 1)) : 0;
+  const outEach = words.length > 1 ? Math.min(0.02, 0.05 / (words.length - 1)) : 0;
 
-  tl.from(chars, { yPercent: 110 * dir, duration: IN, ease: 'expo.out', stagger: { each, from } }, 0);
-  tl.to(chars, { yPercent: -110 * dir, duration: 0.45, ease: 'power3.in', stagger: { each: each * 0.35, from } }, OUT);
+  tl.from(words, { yPercent: 110 * dir, duration: IN_D, ease: 'expo.out', stagger: each }, 0);
+  tl.to(words, { yPercent: -110 * dir, duration: OUT_D, ease: 'power3.in', stagger: outEach }, OUT_AT);
+  return entry;
 }
 
 function buildShow() {
@@ -370,16 +372,19 @@ function buildShow() {
   const tl = gsap.timeline({ onComplete: close });
   gsap.set(bar, { scaleX: 0 });
   tl.to(bar, { scaleX: 1, duration: total * STEP, ease: 'none' }, 0);
+  let next = prepareReform(0);
   reforms.forEach((_, i) => {
     tl.call(
       () => {
         counterNum.textContent = String(i + 1).padStart(2, '0');
-        playReform(i);
+        next.tl.play();
         emit(16, 0.8);
       },
       [],
       i * STEP,
     );
+    // La siguiente se monta cuando esta ya está quieta, nunca durante una animación de texto.
+    if (i + 1 < total) tl.call(() => { next = prepareReform(i + 1); }, [], i * STEP + IN_END + 0.1);
   });
   return tl;
 }
@@ -516,7 +521,6 @@ function showThanks() {
     t2.chars,
     {
       yPercent: -90,
-      rotate: () => gsap.utils.random(-18, 18),
       opacity: 0,
       duration: 1.3,
       ease: 'expo.out',
