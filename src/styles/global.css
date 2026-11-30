@@ -107,50 +107,6 @@ button {
   -webkit-text-stroke-color: rgb(224 16 47 / 0.28);
 }
 
-/* ---------- header ---------- */
-
-.top {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 10;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: clamp(1rem, 2.4vw, 2rem) clamp(1.1rem, 3vw, 2.6rem);
-  pointer-events: none;
-}
-.brand {
-  font-weight: 800;
-  font-stretch: 75%;
-  text-transform: uppercase;
-  font-size: clamp(1.1rem, 1.6vw, 1.5rem);
-  letter-spacing: 0.01em;
-}
-.brand em {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  text-transform: none;
-  color: var(--red);
-  margin-left: 0.18em;
-  font-size: 1.15em;
-}
-.meta {
-  font-size: clamp(0.66rem, 0.85vw, 0.8rem);
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  font-weight: 500;
-  opacity: 0.7;
-  display: flex;
-  align-items: center;
-  gap: 0.8em;
-}
-.meta .dash {
-  width: 2.6em;
-  height: 1px;
-  background: currentColor;
-}
-
 /* ---------- reformas ---------- */
 
 #stage {
@@ -256,7 +212,7 @@ button {
   z-index: 9;
   left: 0;
   right: 0;
-  top: clamp(4.5rem, 11vh, 9rem);
+  top: clamp(2rem, 7vh, 6rem);
   margin: 0;
   text-align: center;
   pointer-events: none;
@@ -444,23 +400,8 @@ button {
   color: var(--cream);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: clamp(1.2rem, 3vw, 2.6rem);
-}
-.loader-title {
-  font-weight: 800;
-  font-stretch: 75%;
-  text-transform: uppercase;
-  font-size: min(24vw, 30vh);
-  line-height: 0.8;
-  letter-spacing: -0.02em;
-}
-.loader-title em {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
 }
 .loader-num {
   align-self: flex-end;
@@ -482,9 +423,6 @@ button {
 }
 
 @media (max-width: 640px) {
-  .meta {
-    display: none;
-  }
   .hud {
     grid-template-columns: 1fr auto;
     row-gap: 0.8rem;

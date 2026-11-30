@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { reforms } from '../data/reforms';
@@ -42,6 +43,7 @@ const bar = $('#bar');
 const thanks = $('#thanks');
 const loader = $('#loader');
 const loaderNum = $('#loader-num');
+const loaderBox = $('.loader-num');
 const bgtype = $('.bgtype');
 
 /* ------------------------------------------------------------------ */
@@ -572,6 +574,7 @@ async function boot() {
   model.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) {
       const mesh = o as THREE.Mesh;
+      smooth(mesh);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       dogMeshes.push(mesh);
@@ -582,29 +585,40 @@ async function boot() {
   intro();
 }
 
+// Il GLB non ha normali: GLTFLoader allora usa flat shading e si vedono i poligoni.
+// Saldiamo i vertici duplicati sulle cuciture e calcoliamo normali lisce.
+// Le primitive minuscole (es. il box del badge) restano a spigoli vivi.
+function smooth(mesh: THREE.Mesh) {
+  if (mesh.geometry.attributes.normal || mesh.geometry.attributes.position.count < 64) return;
+  const geo = mergeVertices(mesh.geometry, 1e-4);
+  geo.computeVertexNormals();
+  mesh.geometry.dispose();
+  mesh.geometry = geo;
+  const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+  mat.flatShading = false;
+  // Riflessi troppo nitidi mostrano i riquadri dell'ambiente: un filo di rugosità li ammorbidisce.
+  mat.roughness = Math.max(mat.roughness, 0.28);
+  mesh.material = mat;
+}
+
 function intro() {
-  const title = new SplitText('.loader-title', { type: 'chars', mask: 'chars' });
   dogRoot.scale.setScalar(0.001);
   dogRoot.rotation.y = -Math.PI * 1.5;
   gsap.set(bgtype.children, { yPercent: 100, opacity: 0 });
-  gsap.set('.top > *', { y: -20, opacity: 0 });
 
   const tl = gsap.timeline({
     delay: 0.35,
     onComplete: () => {
       state = 'idle';
-      title.revert();
       loader.remove();
     },
   });
-  tl.to(title.chars, { yPercent: -110, duration: 0.6, ease: 'expo.in', stagger: 0.025 }, 0);
-  tl.to('.loader-num', { opacity: 0, duration: 0.4 }, 0);
-  tl.to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, 0.45);
+  tl.to(loaderBox, { yPercent: -60, opacity: 0, duration: 0.5, ease: 'expo.in' }, 0);
+  tl.to(loader, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, 0.3);
   tl.to(bgtype.children, { yPercent: 0, opacity: 1, duration: 1.4, ease: 'expo.out', stagger: 0.12 }, 0.9);
   tl.to(dogRoot.scale, { x: 1, y: 1, z: 1, duration: 1.6, ease: 'elastic.out(1, 0.45)' }, 0.95);
   tl.to(dogRoot.rotation, { y: 0, duration: 1.8, ease: 'expo.out' }, 0.95);
   tl.call(() => emit(90, 0.9), [], 1.1);
-  tl.to('.top > *', { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.1 }, 1.4);
   tl.fromTo(openBtn, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 1.7);
 }
 
