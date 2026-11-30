@@ -20,7 +20,7 @@ const NECK_Y = 1.4;
 // Punto desde el que "salen" las reformas y los confeti.
 const NECK_POINT = new THREE.Vector3(0, 1.5, 0.1);
 // Segundos entre una reforma y la siguiente.
-const STEP = 2.1;
+const STEP = 1.8;
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -89,7 +89,8 @@ key.shadow.bias = -0.0005;
 key.shadow.normalBias = 0.02;
 scene.add(key);
 
-const rim = new THREE.DirectionalLight(0xff3348, 1.8);
+// Contraluz neutra: en rojo dejaba manchas rosas (reflejo especular) en mejillas, orejas y patas.
+const rim = new THREE.DirectionalLight(0xfff4ee, 1.1);
 rim.position.set(-4, 3.5, -5);
 scene.add(rim);
 
@@ -367,30 +368,25 @@ function playReform(i: number) {
       gsap.set(split.lines, { overflow: 'visible' });
       tl.from(
         chars,
-        { opacity: 0, scale: 0.4, yPercent: 35, duration: IN + 0.1, ease: 'expo.out', stagger: { each: each * 1.2, from: 'center' } },
+        { opacity: 0, yPercent: 45, rotate: 10, duration: IN + 0.1, ease: 'expo.out', stagger: { each: each * 1.2, from: 'center' } },
         0,
       );
       tl.to(chars, { opacity: 0, yPercent: -40, duration: 0.4, ease: 'power2.in', stagger: { each: each * 0.4, from: 'edges' } }, OUT);
       break;
-    case 2: // crece desde la línea base
-      gsap.set(split.lines, { overflow: 'visible' });
-      tl.from(chars, { scaleY: 0, opacity: 0, transformOrigin: '50% 100%', duration: IN, ease: 'expo.out', stagger: each }, 0);
-      tl.to(
-        chars,
-        { scaleY: 0, transformOrigin: '50% 0%', duration: 0.4, ease: 'power3.in', stagger: { each: each * 0.35, from: 'end' } },
-        OUT,
-      );
+    case 2: // cae desde arriba a través de la máscara
+      tl.from(chars, { yPercent: -115, duration: IN, ease: 'expo.out', stagger: { each, from: 'end' } }, 0);
+      tl.to(chars, { yPercent: 115, duration: 0.45, ease: 'power3.in', stagger: each * 0.35 }, OUT);
       break;
     case 3: // sale disparada de la cabeza
       gsap.set(split.lines, { overflow: 'visible' });
       tl.fromTo(
         h,
-        { x: () => neckScreen.x - innerWidth / 2, y: () => neckScreen.y - innerHeight / 2, scale: 0.3, opacity: 0, rotate: -6 },
-        { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0, duration: IN + 0.1, ease: 'expo.out', immediateRender: false },
+        { x: () => (neckScreen.x - innerWidth / 2) * 0.6, y: () => (neckScreen.y - innerHeight / 2) * 0.6, opacity: 0, rotate: -4 },
+        { x: 0, y: 0, opacity: 1, rotate: 0, duration: IN + 0.1, ease: 'expo.out', immediateRender: false },
         0,
       );
       tl.from(chars, { rotationX: -90, transformPerspective: 800, duration: IN, ease: 'expo.out', stagger: each * 0.8 }, 0.05);
-      tl.to(h, { scale: 1.35, opacity: 0, duration: 0.45, ease: 'power2.in' }, OUT);
+      tl.to(chars, { rotationX: 90, opacity: 0, transformPerspective: 800, duration: 0.45, ease: 'power2.in', stagger: each * 0.3 }, OUT);
       break;
   }
 }
@@ -452,7 +448,7 @@ function open() {
 
   // Encuadre: la cámara se aleja y sube para que quepa la cabeza abierta
   tl.to(framing, { ty: 1.85, zoom: 1.28, duration: 1.4, ease: 'power3.inOut' }, 0.1);
-  tl.to(bgtype, { opacity: 0.25, scale: 1.08, duration: 1.4, ease: 'power3.inOut' }, 0.1);
+  tl.to(bgtype, { opacity: 0.25, duration: 1.4, ease: 'power3.inOut' }, 0.1);
 
   // Anticipación (squash) y pop
   tl.to(dogRoot.scale, { x: 1.05, y: 0.9, z: 1.05, duration: 0.28, ease: 'power2.in' }, 0.25);
@@ -520,7 +516,7 @@ function close() {
 
   // Encuadre final: el perro baja para dejar sitio al titular
   tl.to(framing, { ty: 2.25, zoom: 1.22, duration: 1.6, ease: 'power3.inOut' }, 0.2);
-  tl.to(bgtype, { opacity: 1, scale: 1, duration: 1.6, ease: 'power3.inOut' }, 0.2);
+  tl.to(bgtype, { opacity: 1, duration: 1.6, ease: 'power3.inOut' }, 0.2);
 
   // Gracias, perro.
   tl.add(showThanks(), 'land+=0.15');

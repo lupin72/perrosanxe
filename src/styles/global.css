@@ -67,7 +67,8 @@ button {
 
 .grain {
   position: fixed;
-  inset: -50%;
+  /* basta un margen algo mayor que el desplazamiento: una capa de 4× pantalla pesa en la GPU */
+  inset: -4%;
   z-index: 5;
   pointer-events: none;
   opacity: 0.09;
@@ -188,7 +189,7 @@ button {
     font-size: clamp(3rem, calc(480vw / (var(--len) + 5)), 26vw);
   }
 }
-/* v2 · se estira de fina a negra */
+/* v2 · cae desde arriba a través de la máscara */
 .v2 .reform-title {
   font-weight: 800;
   font-stretch: 100%;
@@ -201,7 +202,7 @@ button {
     font-size: clamp(2.2rem, calc(330vw / (var(--len) + 5)), 18vw);
   }
 }
-/* v3 · contorno que sale disparado de la cabeza */
+/* v3 · sale disparada de la cabeza y gira en 3D */
 .v3 .reform-title {
   font-weight: 800;
   font-stretch: 75%;
