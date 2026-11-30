@@ -406,9 +406,6 @@ function clearShow() {
 /* ------------------------------------------------------------------ */
 
 let thanksSplit: { t1: SplitText; t2: SplitText } | null = null;
-const squiggle = $<SVGPathElement>('.squiggle path');
-const squiggleLen = squiggle.getTotalLength();
-gsap.set(squiggle, { strokeDasharray: squiggleLen, strokeDashoffset: squiggleLen });
 
 function open() {
   state = 'busy';
@@ -426,7 +423,6 @@ function open() {
   if (thanksSplit) {
     const { t1, t2 } = thanksSplit;
     tl.to([...t1.chars, ...t2.chars], { yPercent: -110, opacity: 0, duration: 0.4, ease: 'power2.in', stagger: 0.015 }, 0);
-    tl.to(squiggle, { strokeDashoffset: -squiggleLen, duration: 0.4, ease: 'power2.in' }, 0);
     tl.set(thanks, { visibility: 'hidden' });
   }
 
@@ -511,18 +507,15 @@ function showThanks() {
   const t1 = new SplitText('#thanks .t1', { type: 'chars', mask: 'chars' });
   const t2 = new SplitText('#thanks .t2', { type: 'chars' });
   thanksSplit = { t1, t2 };
-  const t2chars = t2.chars.filter((c) => !c.closest('svg'));
   const tl = gsap.timeline();
   tl.set(thanks, { visibility: 'visible' });
-  gsap.set(squiggle, { strokeDashoffset: squiggleLen });
   if (reduceMotion) {
     tl.from(thanks, { opacity: 0, duration: 0.6 });
-    tl.set(squiggle, { strokeDashoffset: 0 });
     return tl;
   }
   tl.from(t1.chars, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.035 }, 0);
   tl.from(
-    t2chars,
+    t2.chars,
     {
       y: () => -innerHeight * 0.4,
       rotate: () => gsap.utils.random(-50, 50),
@@ -533,7 +526,6 @@ function showThanks() {
     },
     0.25,
   );
-  tl.to(squiggle, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 1.1);
   return tl;
 }
 

@@ -212,47 +212,31 @@ button {
   z-index: 9;
   left: 0;
   right: 0;
-  top: clamp(2rem, 7vh, 6rem);
+  top: clamp(2rem, 9vh, 7rem);
   margin: 0;
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.22em;
+  white-space: nowrap;
   pointer-events: none;
   visibility: hidden;
-  line-height: 0.82;
+  line-height: 0.9;
   font-weight: 400;
+  font-size: min(15vw, 14vh);
 }
 #thanks .t1 {
-  display: block;
   font-weight: 800;
   font-stretch: 75%;
   text-transform: uppercase;
   letter-spacing: -0.02em;
-  font-size: min(13vw, 15vh);
 }
 #thanks .t2 {
-  position: relative;
-  display: inline-block;
   font-family: var(--serif);
   font-style: italic;
   color: var(--red);
-  font-size: min(15vw, 18vh);
-  line-height: 0.9;
-  padding: 0 0.08em;
-}
-.squiggle {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: -0.04em;
-  width: 92%;
-  height: 0.14em;
-  overflow: visible;
-}
-.squiggle path {
-  fill: none;
-  stroke: var(--cream);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
+  font-size: 1.18em;
+  padding-right: 0.08em;
 }
 
 /* ---------- HUD ---------- */
