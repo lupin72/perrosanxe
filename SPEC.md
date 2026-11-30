@@ -40,6 +40,9 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 | Riforma successiva | 2,5 s | entra solo **dopo** che la precedente è uscita: mai due titoli in movimento sovrapposti |
 
 - L'uscita **non** deve mai iniziare prima che l'ultima parola sia arrivata. Il bug storico era questo: l'uscita partiva a 1,3 s con l'ultima lettera ancora in entrata fino a 1,45 s, quindi il titolo non era mai fermo.
+- **Titoli su più righe** (es. «Reforma de las pensiones» su schermi stretti): le righe non devono mai «cozzare». Si anima **riga per riga**:
+  - entrata: la riga sotto parte solo quando quella sopra è quasi arrivata (sfasamento tra righe, parole della stessa riga quasi insieme);
+  - uscita: esce prima la riga che sta dal lato verso cui si esce (verso l'alto: prima la riga in alto; verso il basso: prima quella in basso), così nessuna riga spinge contro l'altra.
 - Per allungare o accorciare lo show si cambia `HOLD`, mantenendo `STEP` uguale a `OUT_AT + OUT_D + stagger`.
 
 ### Fluidità — vietato
@@ -54,7 +57,7 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 
 - Solo `transform: translate` (yPercent) dentro maschere, più `opacity`.
 - `will-change: transform` sugli elementi animati dei titoli, così il testo si rasterizza una volta sola.
-- La maschera ha padding sufficiente per non tagliare accenti, discendenti e corsivo.
+- La maschera ha padding sufficiente per non tagliare accenti, discendenti e corsivo. Il padding laterale sta sulla maschera (`.line-mask`), compensato da margine negativo: **la riga non deve mai essere più stretta di come l'ha misurata SplitText**, altrimenti va a capo dentro una sola maschera e le due righe si muovono insieme cozzando (bug di «Reforma de las pensiones»).
 - Verifica prima di dire «fatto»:
   - misurare i frame (rAF + `long-animation-frame`) su almeno 25 s di show;
   - controllare che durante la pausa nessuna parola abbia transform diverso dall'identità;
@@ -99,3 +102,4 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 8. (30/11/2026) Le animazioni dei testi vanno a scatti e hanno i tempi sbagliati. Tenere tutto in un doc di spec.
 9. Il mantello non è rosso PSOE.
 10. I coriandoli sono troppo squadrati, da default di three.js.
+11. «Reforma de las pensiones» ha i tempi d'animazione scorretti: la prima riga cozza con la seconda.

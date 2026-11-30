@@ -210,13 +210,25 @@ button {
   color: var(--red);
 }
 
-/* margen dentro de la máscara: que no recorte tildes, descendentes ni la cursiva */
+/* margen dentro de la máscara: que no recorte tildes, descendentes ni la cursiva.
+   El margen lateral va en la máscara y se compensa con margen negativo: la línea conserva
+   el ancho medido por SplitText. Si el padding lateral estrechara la línea, una línea medida
+   a ras (p. ej. «Reforma de las pensiones») volvería a partirse dentro de una sola máscara
+   y las dos filas se moverían juntas, chocando. */
+.reform-title .line-mask {
+  padding-inline: 0.06em;
+  margin-inline: -0.06em;
+}
 .reform-title .line {
-  padding: 0.12em 0.06em 0.04em;
+  padding-block: 0.12em 0.04em;
   margin-top: -0.08em;
 }
+.v1 .reform-title .line-mask {
+  padding-inline: 0.14em;
+  margin-inline: -0.14em;
+}
 .v1 .reform-title .line {
-  padding: 0.1em 0.14em 0.14em;
+  padding-block: 0.1em 0.14em;
   margin: -0.06em 0 -0.06em;
 }
 /* capa propia desde que se crea: el texto se rasteriza una vez, no al empezar ni al acabar el tween */

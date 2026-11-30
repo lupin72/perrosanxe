@@ -286,13 +286,20 @@ function prepareReform(i: number): Entry {
 
   const split = new SplitText(h, { type: 'lines,words', mask: 'lines', linesClass: 'line', wordsClass: 'word' });
   entry.split = split;
-  const words = split.words;
   const dir = i % 4 === 1 ? -1 : 1; // la serif entra desde arriba, las demás desde abajo
-  const each = words.length > 1 ? Math.min(0.08, IN_STAGGER / (words.length - 1)) : 0;
-  const outEach = words.length > 1 ? Math.min(0.02, 0.05 / (words.length - 1)) : 0;
-
-  tl.from(words, { yPercent: 110 * dir, duration: IN_D, ease: 'expo.out', stagger: each }, 0);
-  tl.to(words, { yPercent: -110 * dir, duration: OUT_D, ease: 'power3.in', stagger: outEach }, OUT_AT);
+  // Por líneas: si las palabras de dos líneas se mueven a la vez, la de abajo choca con la de arriba.
+  // Entrada en orden de lectura; cada línea arranca cuando la anterior casi ha llegado (expo.out).
+  // Salida: primero la línea del lado hacia el que se sale, para que ninguna empuje a la otra.
+  const lines = (split.lines as HTMLElement[]).map((l) => [...l.querySelectorAll<HTMLElement>('.word')]).filter((w) => w.length);
+  const n = lines.length;
+  const lineGap = n > 1 ? Math.min(0.16, (IN_STAGGER - 0.06) / (n - 1)) : 0;
+  const outGap = n > 1 ? 0.05 / (n - 1) : 0;
+  lines.forEach((words, l) => {
+    const each = words.length > 1 ? Math.min(0.03, 0.06 / (words.length - 1)) : 0;
+    const outOrder = dir === 1 ? l : n - 1 - l;
+    tl.from(words, { yPercent: 110 * dir, duration: IN_D, ease: 'expo.out', stagger: each }, l * lineGap);
+    tl.to(words, { yPercent: -110 * dir, duration: OUT_D, ease: 'power3.in' }, OUT_AT + outOrder * outGap);
+  });
   return entry;
 }
 
@@ -301,8 +308,11 @@ function buildShow() {
   const tl = gsap.timeline({ onComplete: close });
   gsap.set(bar, { scaleX: 0 });
   tl.to(bar, { scaleX: 1, duration: total * STEP, ease: 'none' }, 0);
-  let next = prepareReform(0);
+  // solo en dev: ?from=N empieza el show en la reforma N (para revisar un título concreto)
+  const from = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('from')) || 0 : 0;
+  let next = prepareReform(from);
   reforms.forEach((_, i) => {
+    if (i < from) return;
     tl.call(
       () => {
         counterNum.textContent = String(i + 1).padStart(2, '0');
@@ -310,10 +320,10 @@ function buildShow() {
         emit(16, 0.8);
       },
       [],
-      i * STEP,
+      (i - from) * STEP,
     );
     // La siguiente se monta cuando esta ya está quieta, nunca durante una animación de texto.
-    if (i + 1 < total) tl.call(() => { next = prepareReform(i + 1); }, [], i * STEP + IN_END + 0.1);
+    if (i + 1 < total) tl.call(() => { next = prepareReform(i + 1); }, [], (i - from) * STEP + IN_END + 0.1);
   });
   return tl;
 }
