@@ -6,6 +6,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { reforms } from '../data/reforms';
+import { createConfetti } from './confetti';
 
 gsap.registerPlugin(SplitText);
 
@@ -128,86 +129,14 @@ const framing = { ty: 1.3, zoom: 1 };
 let baseDist = 9.5;
 
 /* ------------------------------------------------------------------ */
-/* Confeti (InstancedMesh)                                             */
+/* Confeti                                                             */
 /* ------------------------------------------------------------------ */
 
-const CONF_N = reduceMotion ? 1 : 520;
-const confetti = new THREE.InstancedMesh(
-  new THREE.PlaneGeometry(0.055, 0.1),
-  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }),
-  CONF_N,
-);
-confetti.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-confetti.frustumCulled = false;
-confetti.castShadow = true;
-scene.add(confetti);
-
-const cPos = new Float32Array(CONF_N * 3);
-const cVel = new Float32Array(CONF_N * 3);
-const cRot = new Float32Array(CONF_N * 3);
-const cSpin = new Float32Array(CONF_N * 3);
-const cLife = new Float32Array(CONF_N);
-const palette = [0xe30613, 0xbe0923, 0xf4f1ef, 0xf4f1ef, 0x18161b, 0xff5a6e].map((c) => new THREE.Color(c));
-for (let i = 0; i < CONF_N; i++) confetti.setColorAt(i, palette[i % palette.length]);
-let cNext = 0;
-const dummy = new THREE.Object3D();
+const confetti = createConfetti(scene, [0xe30613, 0xe30613, 0xbe0923, 0xf4f1ef, 0xf4f1ef, 0x18161b]);
 const emitOrigin = new THREE.Vector3();
-
 function emit(count: number, power = 1) {
   if (reduceMotion) return;
-  dogRoot.localToWorld(emitOrigin.copy(NECK_POINT));
-  for (let n = 0; n < count; n++) {
-    const i = cNext;
-    cNext = (cNext + 1) % CONF_N;
-    const a = Math.random() * Math.PI * 2;
-    const r = Math.random() * 0.25;
-    cPos[i * 3] = emitOrigin.x + Math.cos(a) * r;
-    cPos[i * 3 + 1] = emitOrigin.y + Math.random() * 0.1;
-    cPos[i * 3 + 2] = emitOrigin.z + Math.sin(a) * r;
-    const spread = 1.2 + Math.random() * 1.8 * power;
-    cVel[i * 3] = Math.cos(a) * spread;
-    cVel[i * 3 + 1] = (3.5 + Math.random() * 3) * power;
-    cVel[i * 3 + 2] = Math.sin(a) * spread + 0.4;
-    for (let k = 0; k < 3; k++) {
-      cRot[i * 3 + k] = Math.random() * Math.PI * 2;
-      cSpin[i * 3 + k] = (Math.random() - 0.5) * 14;
-    }
-    cLife[i] = 2.8 + Math.random() * 1.6;
-  }
-}
-
-function updateConfetti(dt: number, t: number) {
-  if (reduceMotion) return;
-  const drag = Math.exp(-1.6 * dt);
-  for (let i = 0; i < CONF_N; i++) {
-    const life = cLife[i];
-    if (life <= 0) {
-      dummy.scale.setScalar(0);
-    } else {
-      cLife[i] = life - dt;
-      const ix = i * 3;
-      const onGround = cPos[ix + 1] <= 0.012;
-      if (!onGround) {
-        cVel[ix] = cVel[ix] * drag + Math.sin(t * 3 + i) * 1.2 * dt;
-        cVel[ix + 1] = cVel[ix + 1] * drag - 7.5 * dt;
-        cVel[ix + 2] = cVel[ix + 2] * drag + Math.cos(t * 2.6 + i) * 1.2 * dt;
-        cPos[ix] += cVel[ix] * dt;
-        cPos[ix + 1] = Math.max(0.012, cPos[ix + 1] + cVel[ix + 1] * dt);
-        cPos[ix + 2] += cVel[ix + 2] * dt;
-        cRot[ix] += cSpin[ix] * dt;
-        cRot[ix + 1] += cSpin[ix + 1] * dt;
-        cRot[ix + 2] += cSpin[ix + 2] * dt;
-        dummy.rotation.set(cRot[ix], cRot[ix + 1], cRot[ix + 2]);
-      } else {
-        dummy.rotation.set(-Math.PI / 2, 0, cRot[ix + 2]);
-      }
-      dummy.position.set(cPos[ix], cPos[ix + 1], cPos[ix + 2]);
-      dummy.scale.setScalar(Math.min(1, cLife[i] * 1.5));
-    }
-    dummy.updateMatrix();
-    confetti.setMatrixAt(i, dummy.matrix);
-  }
-  confetti.instanceMatrix.needsUpdate = true;
+  confetti.emit(dogRoot.localToWorld(emitOrigin.copy(NECK_POINT)), count, power);
 }
 
 /* ------------------------------------------------------------------ */
@@ -258,7 +187,7 @@ renderer.setAnimationLoop(() => {
   // Respiración
   if (state !== 'busy') dogRoot.scale.y = 1 + Math.sin(t * 2) * 0.006;
 
-  updateConfetti(dt, t);
+  if (!reduceMotion) confetti.update(dt, t);
 
   dogRoot.localToWorld(tmp.copy(NECK_POINT)).project(camera);
   neckScreen.x = (tmp.x * 0.5 + 0.5) * innerWidth;

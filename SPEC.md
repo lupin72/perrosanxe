@@ -73,6 +73,16 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 - **Rosso = rosso PSOE `#E30613`** (fill reale del logo ufficiale su Wikimedia). Vale per mantello, fiocco, collare e per il rosso dell'interfaccia (`--red`), confetti e favicon. Il GLB porta un lampone `#E13468`: il colore va forzato nel codice (`PSOE_RED`).
 - Nessun riflesso rosso/rosa sul bianco del cane. Il controluce era rosso, ora è neutro. Restano rossi solo il mantello e il fiocco.
 
+## Coriandoli
+
+- Non devono sembrare il default di three.js: niente rettangoli piatti tutti uguali che ruotano a caso su tre assi.
+- Carta vera (`src/scripts/confetti.ts`):
+  - tre forme curvate: stelle filanti arricciate, foglietti a tegola, dischetti;
+  - dimensioni variabili;
+  - esplosione rapida, poi caduta lenta oscillando e ribaltandosi;
+  - a terra si posano piatti.
+- Colori: rosso PSOE, rosso scuro, crema, nero. Niente rosa.
+
 ## UI
 
 - Il pulsante «Ábrele la cabeza / o arrástralo para girarlo» non deve coprire il cane. Sta in basso a sinistra, nella stessa cella del contatore (non sono mai visibili insieme).
@@ -88,3 +98,4 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 7. Verifica tutte le fonti. Elimina la vaccinazione. Ancora problemi di render nei font.
 8. (30/11/2026) Le animazioni dei testi vanno a scatti e hanno i tempi sbagliati. Tenere tutto in un doc di spec.
 9. Il mantello non è rosso PSOE.
+10. I coriandoli sono troppo squadrati, da default di three.js.
