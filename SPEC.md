@@ -16,6 +16,7 @@ Prima di ogni modifica: rileggere questo file. Dopo: verificare i punti toccati.
 
 - Niente logo «Perro Sanxe» e niente «Perro Sanxe» nel preloader: resta **solo come scritta di sfondo**.
 - Niente «Un agradecimiento».
+- Niente «Ábrele la cabeza»: si può leggere come violenza («abrir la cabeza» = spaccare la testa). Il pulsante dice «Mira qué tiene en la cabeza» (doppio senso positivo: cosa ha in testa = le sue idee) e, dopo lo show, «Míralo otra vez».
 - «Gracias, perro.» su **una sola riga**, **senza sottolineato**.
 
 ## Contenuti — riforme
@@ -88,7 +89,7 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 
 ## UI
 
-- Il pulsante «Ábrele la cabeza / o arrástralo para girarlo» non deve coprire il cane. Sta in basso a sinistra, nella stessa cella del contatore (non sono mai visibili insieme).
+- Il pulsante «Mira qué tiene en la cabeza / o arrástralo para girarlo» non deve coprire il cane. Sta in basso a sinistra, nella stessa cella del contatore (non sono mai visibili insieme).
 
 ## Storico richieste (testuali)
 
@@ -103,3 +104,4 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 9. Il mantello non è rosso PSOE.
 10. I coriandoli sono troppo squadrati, da default di three.js.
 11. «Reforma de las pensiones» ha i tempi d'animazione scorretti: la prima riga cozza con la seconda.
+12. «Ábrele la cabeza» può essere mal interpretato.

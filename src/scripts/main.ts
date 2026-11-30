@@ -439,7 +439,7 @@ function close() {
   // Gracias, perro.
   tl.add(showThanks(), 'land+=0.15');
 
-  tl.call(() => { openLabel.textContent = 'Ábrela otra vez'; });
+  tl.call(() => { openLabel.textContent = 'Míralo otra vez'; });
   tl.fromTo(openBtn, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out' });
 }
 
