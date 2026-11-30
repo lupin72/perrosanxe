@@ -22,7 +22,7 @@ Prima di ogni modifica: rileggere questo file. Dopo: verificare i punti toccati.
 ## Contenuti — riforme
 
 - Tutte le leggi e iniziative di rilievo **dal 2018 al 2026**, in ordine cronologico (`src/data/reforms.ts`).
-- Ogni voce ha una fonte verificata (`source`), preferibilmente BOE o La Moncloa.
+- Ogni voce ha una fonte verificata (`source`) **sul BOE** (boe.es: testo della norma pubblicata), perché il marquee dichiara «Datos: Boletín Oficial del Estado». Niente fonti di La Moncloa, studi legali, giornali o Wikipedia. Una voce che non ha una norma sul BOE va segnalata al cliente, non inventata.
 - Escluse:
   - Vaccinazione COVID: era un affare mondiale, non una riforma del governo.
   - Settimana di 37,5 ore: respinta dal Congreso.
@@ -110,3 +110,4 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 14. Marquee durante la presentazione: i dati vengono dal BOE e le leggi sono state approvate grazie al supporto dei partiti di coalizione.
 15. Nel marquee: l'elenco dei partiti che hanno appoggiato la maggioranza.
 16. Togliere l'elenco dei partiti, lasciare solo il BOE.
+17. Sostituire tutte le fonti non BOE con link al BOE (scelta 2).
