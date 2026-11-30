@@ -2,7 +2,7 @@
   --ink: #0e0d0f;
   --ink-2: #1d1a1e;
   --cream: #f4f1ef;
-  --red: #e0102f;
+  --red: #e30613; /* rojo PSOE */
   --red-deep: #be0923;
   --sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --serif: 'Instrument Serif', 'Times New Roman', serif;
@@ -105,7 +105,7 @@ button {
   user-select: none;
 }
 .bgtype span:last-child {
-  -webkit-text-stroke-color: rgb(224 16 47 / 0.28);
+  -webkit-text-stroke-color: rgb(227 6 19 / 0.28);
 }
 
 /* ---------- reformas ---------- */
@@ -350,7 +350,7 @@ button {
   height: 0.6em;
   border-radius: 50%;
   background: var(--red);
-  box-shadow: 0 0 0 0 rgb(224 16 47 / 0.7);
+  box-shadow: 0 0 0 0 rgb(227 6 19 / 0.7);
   animation: pulse 1.8s infinite;
 }
 #open:hover .dot,
@@ -358,8 +358,8 @@ button {
   background: var(--cream);
 }
 @keyframes pulse {
-  70% { box-shadow: 0 0 0 0.9em rgb(224 16 47 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(224 16 47 / 0); }
+  70% { box-shadow: 0 0 0 0.9em rgb(227 6 19 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(227 6 19 / 0); }
 }
 #open .label {
   font-weight: 700;

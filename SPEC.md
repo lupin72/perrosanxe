@@ -70,6 +70,7 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 ## Modello 3D
 
 - La texture non deve sembrare pixelata.
+- **Rosso = rosso PSOE `#E30613`** (fill reale del logo ufficiale su Wikimedia). Vale per mantello, fiocco, collare e per il rosso dell'interfaccia (`--red`), confetti e favicon. Il GLB porta un lampone `#E13468`: il colore va forzato nel codice (`PSOE_RED`).
 - Nessun riflesso rosso/rosa sul bianco del cane. Il controluce era rosso, ora è neutro. Restano rossi solo il mantello e il fiocco.
 
 ## UI
@@ -86,3 +87,4 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 6. Tutte le leggi e iniziative dal 2018 al 2026. Render dei testi a scatti. Riflesso rosso del cane: da dove viene?
 7. Verifica tutte le fonti. Elimina la vaccinazione. Ancora problemi di render nei font.
 8. (30/11/2026) Le animazioni dei testi vanno a scatti e hanno i tempi sbagliati. Tenere tutto in un doc di spec.
+9. Il mantello non è rosso PSOE.

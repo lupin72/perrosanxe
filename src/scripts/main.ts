@@ -147,7 +147,7 @@ const cVel = new Float32Array(CONF_N * 3);
 const cRot = new Float32Array(CONF_N * 3);
 const cSpin = new Float32Array(CONF_N * 3);
 const cLife = new Float32Array(CONF_N);
-const palette = [0xe0102f, 0xbe0923, 0xf4f1ef, 0xf4f1ef, 0x18161b, 0xff5a6e].map((c) => new THREE.Color(c));
+const palette = [0xe30613, 0xbe0923, 0xf4f1ef, 0xf4f1ef, 0x18161b, 0xff5a6e].map((c) => new THREE.Color(c));
 for (let i = 0; i < CONF_N; i++) confetti.setColorAt(i, palette[i % palette.length]);
 let cNext = 0;
 const dummy = new THREE.Object3D();
@@ -569,6 +569,10 @@ async function boot() {
     if ((o as THREE.Mesh).isMesh) {
       const mesh = o as THREE.Mesh;
       smooth(mesh);
+      if (RED_PARTS.has(mesh.name)) {
+        mesh.material = (mesh.material as THREE.MeshStandardMaterial).clone();
+        (mesh.material as THREE.MeshStandardMaterial).color.set(PSOE_RED);
+      }
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       dogMeshes.push(mesh);
@@ -578,6 +582,10 @@ async function boot() {
 
   intro();
 }
+
+// El GLB trae el rojo como #E13468 (frambuesa). Rojo del logo PSOE: #E30613 (sRGB).
+const PSOE_RED = '#e30613';
+const RED_PARTS = new Set(['cape', 'collar', 'knot', 'bow1', 'bow-1']);
 
 // Il GLB non ha normali: GLTFLoader allora usa flat shading e si vedono i poligoni.
 // Saldiamo i vertici duplicati sulle cuciture e calcoliamo normali lisce.
