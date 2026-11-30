@@ -20,7 +20,7 @@ const NECK_Y = 1.4;
 // Punto desde el que "salen" las reformas y los confeti.
 const NECK_POINT = new THREE.Vector3(0, 1.5, 0.1);
 // Segundos entre una reforma y la siguiente.
-const STEP = 1.45;
+const STEP = 2.1;
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -45,6 +45,7 @@ const loader = $('#loader');
 const loaderNum = $('#loader-num');
 const loaderBox = $('.loader-num');
 const bgtype = $('.bgtype');
+const veil = $('#veil');
 
 /* ------------------------------------------------------------------ */
 /* Escena                                                              */
@@ -298,7 +299,8 @@ addEventListener('keydown', (e) => {
 /* ------------------------------------------------------------------ */
 
 let showTl: gsap.core.Timeline | null = null;
-const splits: SplitText[] = [];
+// Cada título vive en su propia timeline; se construye justo cuando le toca.
+const live = new Set<{ tl: gsap.core.Timeline; split?: SplitText; el: HTMLElement }>();
 
 function makeReform(title: string, year: number, i: number) {
   const el = document.createElement('div');
@@ -318,73 +320,91 @@ function makeReform(title: string, year: number, i: number) {
   return { el, meta, h };
 }
 
-function buildReform(i: number) {
+// Solo transform y opacity: nada de blur, peso o tracking animados,
+// que obligan al navegador a recalcular y repintar textos enormes en cada frame.
+const IN = 1.0; // entrada
+const OUT = STEP - 0.5; // empieza la salida; entre medias el título se lee quieto
+
+function playReform(i: number) {
   const { title, year } = reforms[i];
   const { el, meta, h } = makeReform(title, year, i);
-  const tl = gsap.timeline();
-  const IN = 0.7;
-  const OUT = IN + 0.5;
+  const entry: { tl: gsap.core.Timeline; split?: SplitText; el: HTMLElement } = { tl: gsap.timeline(), el };
+  const tl = gsap.timeline({
+    defaults: { force3D: true },
+    onComplete: () => {
+      entry.split?.revert();
+      el.remove();
+      live.delete(entry);
+    },
+  });
+  entry.tl = tl;
+  live.add(entry);
 
   tl.set(el, { visibility: 'visible' }, 0);
-  tl.from(meta, { yPercent: 120, opacity: 0, duration: 0.6, ease: 'expo.out' }, 0.05);
-  tl.to(meta, { opacity: 0, duration: 0.3 }, OUT);
+  // Deriva lenta durante todo el título: da vida sin estorbar la lectura.
+  tl.fromTo(el, { yPercent: 2 }, { yPercent: -2, duration: STEP, ease: 'none' }, 0);
+  tl.from(meta, { yPercent: 100, opacity: 0, duration: 0.8, ease: 'expo.out' }, 0.1);
+  tl.to(meta, { opacity: 0, duration: 0.3, ease: 'power1.in' }, OUT);
 
   if (reduceMotion) {
     tl.from(h, { opacity: 0, duration: 0.4 }, 0).to(h, { opacity: 0, duration: 0.35 }, OUT);
-  } else {
-    const split = new SplitText(h, { type: 'lines,words,chars', mask: 'lines', linesClass: 'line' });
-    splits.push(split);
-    const chars = split.chars;
-    switch (i % 4) {
-      case 0: // sube desde la máscara
-        tl.from(chars, { yPercent: 120, rotate: 7, duration: IN + 0.1, ease: 'expo.out', stagger: 0.018 }, 0);
-        tl.to(chars, { yPercent: -120, rotate: -4, duration: 0.35, ease: 'expo.in', stagger: 0.004 }, OUT);
-        break;
-      case 1: // serif que se enfoca desde el centro
-        gsap.set(split.lines, { overflow: 'visible' });
-        tl.from(
-          chars,
-          { opacity: 0, scale: 1.8, filter: 'blur(14px)', duration: IN + 0.2, ease: 'power3.out', stagger: { each: 0.025, from: 'center' } },
-          0,
-        );
-        tl.to(h, { letterSpacing: '0.25em', opacity: 0, filter: 'blur(10px)', duration: 0.4, ease: 'power2.in' }, OUT);
-        break;
-      case 2: // de fina y estrecha a negra y ancha
-        gsap.set(split.lines, { overflow: 'visible' });
-        tl.from(
-          chars,
-          { fontWeight: 200, fontStretch: '75%', scaleY: 0, transformOrigin: '50% 100%', duration: IN + 0.15, ease: 'back.out(2.2)', stagger: 0.022 },
-          0,
-        );
-        tl.to(chars, { scaleY: 0, transformOrigin: '50% 0%', duration: 0.35, ease: 'power3.in', stagger: { each: 0.005, from: 'end' } }, OUT);
-        break;
-      case 3: // sale disparado de la cabeza
-        gsap.set(split.lines, { overflow: 'visible' });
-        tl.fromTo(
-          h,
-          { x: () => neckScreen.x - innerWidth / 2, y: () => neckScreen.y - innerHeight / 2, scale: 0.06, opacity: 0, rotate: -8 },
-          { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0, duration: IN + 0.1, ease: 'expo.out', immediateRender: false },
-          0,
-        );
-        tl.from(chars, { rotationX: -90, transformOrigin: '50% 50% -0.3em', duration: IN, ease: 'expo.out', stagger: 0.015 }, 0.05);
-        tl.to(h, { scale: 2.8, opacity: 0, filter: 'blur(16px)', duration: 0.4, ease: 'power2.in' }, OUT);
-        break;
-    }
+    return;
   }
-  tl.set(el, { visibility: 'hidden' });
-  return tl;
+
+  const split = new SplitText(h, { type: 'lines,words,chars', mask: 'lines', linesClass: 'line' });
+  entry.split = split;
+  const chars = split.chars;
+  const n = chars.length;
+  // El stagger total no pasa de ~0.45 s, sea cual sea la longitud del título.
+  const each = Math.min(0.028, 0.45 / n);
+
+  switch (i % 4) {
+    case 0: // sube desde la máscara
+      tl.from(chars, { yPercent: 115, rotate: 6, duration: IN, ease: 'expo.out', stagger: each }, 0);
+      tl.to(chars, { yPercent: -115, rotate: -3, duration: 0.45, ease: 'power3.in', stagger: each * 0.35 }, OUT);
+      break;
+    case 1: // serif que florece desde el centro
+      gsap.set(split.lines, { overflow: 'visible' });
+      tl.from(
+        chars,
+        { opacity: 0, scale: 0.4, yPercent: 35, duration: IN + 0.1, ease: 'expo.out', stagger: { each: each * 1.2, from: 'center' } },
+        0,
+      );
+      tl.to(chars, { opacity: 0, yPercent: -40, duration: 0.4, ease: 'power2.in', stagger: { each: each * 0.4, from: 'edges' } }, OUT);
+      break;
+    case 2: // crece desde la línea base
+      gsap.set(split.lines, { overflow: 'visible' });
+      tl.from(chars, { scaleY: 0, opacity: 0, transformOrigin: '50% 100%', duration: IN, ease: 'expo.out', stagger: each }, 0);
+      tl.to(
+        chars,
+        { scaleY: 0, transformOrigin: '50% 0%', duration: 0.4, ease: 'power3.in', stagger: { each: each * 0.35, from: 'end' } },
+        OUT,
+      );
+      break;
+    case 3: // sale disparada de la cabeza
+      gsap.set(split.lines, { overflow: 'visible' });
+      tl.fromTo(
+        h,
+        { x: () => neckScreen.x - innerWidth / 2, y: () => neckScreen.y - innerHeight / 2, scale: 0.3, opacity: 0, rotate: -6 },
+        { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0, duration: IN + 0.1, ease: 'expo.out', immediateRender: false },
+        0,
+      );
+      tl.from(chars, { rotationX: -90, transformPerspective: 800, duration: IN, ease: 'expo.out', stagger: each * 0.8 }, 0.05);
+      tl.to(h, { scale: 1.35, opacity: 0, duration: 0.45, ease: 'power2.in' }, OUT);
+      break;
+  }
 }
 
 function buildShow() {
-  const tl = gsap.timeline({ onComplete: close });
   const total = reforms.length;
+  const tl = gsap.timeline({ onComplete: close });
   gsap.set(bar, { scaleX: 0 });
   tl.to(bar, { scaleX: 1, duration: total * STEP, ease: 'none' }, 0);
   reforms.forEach((_, i) => {
-    tl.add(buildReform(i), i * STEP);
     tl.call(
       () => {
         counterNum.textContent = String(i + 1).padStart(2, '0');
+        playReform(i);
         emit(16, 0.8);
       },
       [],
@@ -397,8 +417,12 @@ function buildShow() {
 function clearShow() {
   showTl?.kill();
   showTl = null;
-  splits.splice(0).forEach((s) => s.revert());
-  stage.replaceChildren();
+  live.forEach(({ tl, split, el }) => {
+    tl.kill();
+    split?.revert();
+    el.remove();
+  });
+  live.clear();
 }
 
 /* ------------------------------------------------------------------ */
@@ -440,6 +464,8 @@ function open() {
   tl.to(head, { bob: 1, spinSpeed: reduceMotion ? 0 : 0.9, duration: 1.2, ease: 'power2.inOut' }, 'pop+=0.4');
   tl.to(renderer, { toneMappingExposure: 0.5, duration: 1, ease: 'power2.inOut' }, 'pop+=0.2');
 
+  tl.to(veil, { opacity: 1, duration: 1, ease: 'power2.inOut' }, 'pop+=0.5');
+
   // HUD
   tl.to(counter, { opacity: 1, duration: 0.5 }, 'pop+=0.4');
   tl.set(skipBtn, { visibility: 'visible' }, 'pop+=0.4');
@@ -458,6 +484,7 @@ function skip() {
     },
   });
   showTl.pause();
+  live.forEach(({ tl }) => tl.pause());
 }
 
 function close() {
@@ -472,6 +499,7 @@ function close() {
   });
 
   tl.to([counter, skipBtn], { opacity: 0, duration: 0.4 }, 0);
+  tl.to(veil, { opacity: 0, duration: 0.8, ease: 'power2.inOut' }, 0);
   tl.set(skipBtn, { visibility: 'hidden' });
 
   // La cabeza deja de girar y vuelve de frente
@@ -513,16 +541,16 @@ function showThanks() {
     tl.from(thanks, { opacity: 0, duration: 0.6 });
     return tl;
   }
-  tl.from(t1.chars, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.035 }, 0);
+  tl.from(t1.chars, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.04 }, 0);
   tl.from(
     t2.chars,
     {
-      y: () => -innerHeight * 0.4,
-      rotate: () => gsap.utils.random(-50, 50),
+      yPercent: -90,
+      rotate: () => gsap.utils.random(-18, 18),
       opacity: 0,
-      duration: 1.1,
-      ease: 'bounce.out',
-      stagger: 0.07,
+      duration: 1.3,
+      ease: 'expo.out',
+      stagger: 0.06,
     },
     0.25,
   );
