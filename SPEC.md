@@ -23,6 +23,7 @@ Prima di ogni modifica: rileggere questo file. Dopo: verificare i punti toccati.
 
 - Tutte le leggi e iniziative di rilievo **dal 2018 al 2026**, in ordine cronologico (`src/data/reforms.ts`).
 - Ogni voce ha una fonte verificata (`source`) **sul BOE** (boe.es: testo della norma pubblicata), perché il marquee dichiara «Datos: Boletín Oficial del Estado». Niente fonti di La Moncloa, studi legali, giornali o Wikipedia. Una voce che non ha una norma sul BOE va segnalata al cliente, non inventata.
+- Inclusi i **decreti-legge convalidati dalla Diputación Permanente** a Cortes sciolte (2019, 2023, 2026): la convalida è pubblicata sul BOE («la Diputación Permanente … acordó convalidar»). Si mettono quelli con contenuto sociale/economico riconoscibile. Restano fuori quelli puramente tecnici (entregas a cuenta, presupuesto de la Seguridad Social, administración digital) e quelli derogati (RDL 26, 27 e 28/2026).
 - Escluse:
   - Vaccinazione COVID: era un affare mondiale, non una riforma del governo.
   - Settimana di 37,5 ore: respinta dal Congreso.
@@ -111,3 +112,4 @@ La richiesta più ripetuta: «le scritte vanno a scatti, i tempi sono sbagliati,
 15. Nel marquee: l'elenco dei partiti che hanno appoggiato la maggioranza.
 16. Togliere l'elenco dei partiti, lasciare solo il BOE.
 17. Sostituire tutte le fonti non BOE con link al BOE (scelta 2).
+18. Mancano i decreti convalidati dalla Diputación Permanente dopo la convocatoria delle elezioni.

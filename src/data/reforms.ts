@@ -1,5 +1,6 @@
 // Le riforme mostrate quando si apre la testa, in ordine cronologico. Solo i titoli vanno a schermo;
 // `source` è la norma sul BOE (il marquee dice «Datos: BOE»). Verificate il 30/11/2026.
+// Diputación Permanente (Cortes sciolte): RDL 4/2023 e 5/2023 (2023), RDL 24, 25 e 29/2026 (2026); convalide pubblicate sul BOE.
 // Palestina: il riconoscimento del 28/05/2024 è un atto del Governo senza norma propria; lo attesta il preambolo del RDL 10/2025.
 export interface Reform {
   title: string;
@@ -66,6 +67,7 @@ export const reforms: Reform[] = [
   { title: 'Agencia Espacial Española', year: 2023, source: 'https://www.boe.es/boe/dias/2023/03/08/pdfs/BOE-A-2023-6082.pdf' },
   { title: 'Ley de Vivienda', year: 2023, source: 'https://www.boe.es/eli/es/l/2023/05/24/12' },
   { title: 'Verano Joven', year: 2023, source: 'https://www.boe.es/eli/es/rdl/2023/05/11/4' },
+  { title: 'Permiso parental de ocho semanas', year: 2023, source: 'https://www.boe.es/eli/es/rdl/2023/06/28/5' },
   { title: 'Lenguas cooficiales en el Congreso', year: 2023, source: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-19919' },
   // 2024
   { title: 'Artículo 49 sin «disminuidos»', year: 2024, source: 'https://www.boe.es/boe/dias/2024/02/17/pdfs/BOE-A-2024-3099.pdf' },
@@ -83,4 +85,7 @@ export const reforms: Reform[] = [
   { title: 'Ley de Movilidad Sostenible', year: 2025, source: 'https://www.boe.es/eli/es/l/2025/12/03/9' },
   // 2026
   { title: 'Regularización extraordinaria', year: 2026, source: 'https://www.boe.es/eli/es/rd/2026/04/14/316' },
+  { title: 'Ayudas de la DANA sin devolución', year: 2026, source: 'https://www.boe.es/eli/es/rdl/2026/09/29/24' },
+  { title: 'Rebaja de los carburantes', year: 2026, source: 'https://www.boe.es/eli/es/rdl/2026/09/29/25' },
+  { title: 'Freno a la especulación con la vivienda', year: 2026, source: 'https://www.boe.es/eli/es/rdl/2026/10/06/29' },
 ];
