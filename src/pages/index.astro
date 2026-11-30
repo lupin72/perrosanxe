@@ -1,0 +1,80 @@
+---
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+import { reforms } from '../data/reforms';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gracias, perro.</title>
+    <meta name="description" content="Un agradecimiento a Perro Sanxe. Ábrele la cabeza y descubre todas las reformas." />
+    <meta name="theme-color" content="#0e0d0f" />
+    <meta property="og:title" content="Gracias, perro." />
+    <meta property="og:description" content="Ábrele la cabeza y descubre todas las reformas." />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={`${base}models/cane.glb`} as="fetch" crossorigin />
+  </head>
+  <body data-model={`${base}models/cane.glb`}>
+    <div class="bgtype" aria-hidden="true">
+      <span>Perro</span>
+      <span>Sanxe</span>
+    </div>
+
+    <canvas id="gl" aria-label="Modelo 3D de Perro Sanxe. Arrástralo para girarlo." role="img"></canvas>
+
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="top">
+      <span class="brand">Perro<em>Sanxe</em></span>
+      <span class="meta">Un agradecimiento <span class="dash"></span> desde 2018</span>
+    </header>
+
+    <div id="stage" aria-hidden="true"></div>
+
+    <h1 id="thanks">
+      <span class="t1">Gracias,</span>
+      <span class="t2">perro.<svg class="squiggle" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 30 2, 50 22, 78 12 S 128 2, 156 13 S 208 22, 236 11 S 282 4, 297 12" /></svg></span>
+    </h1>
+
+    <div class="hud">
+      <div id="counter" aria-hidden="true">
+        <span id="counter-num">01</span><span class="of">/ {String(reforms.length).padStart(2, '0')}</span>
+        <span class="bar"><span id="bar"></span></span>
+      </div>
+      <button id="open" type="button">
+        <span class="dot"></span>
+        <span class="label">Ábrele la cabeza</span>
+        <span class="sub">o arrástralo para girarlo</span>
+      </button>
+      <button id="skip" type="button">Saltar <span aria-hidden="true">→</span></button>
+    </div>
+
+    <div id="loader" aria-live="polite">
+      <div class="loader-title" aria-hidden="true">Perro<br /><em>Sanxe</em></div>
+      <div class="loader-num"><span id="loader-num">0</span>%</div>
+    </div>
+
+    <section class="sr-only">
+      <h2>Las reformas</h2>
+      <ol>{reforms.map((r) => <li>{r.title} ({r.year})</li>)}</ol>
+    </section>
+
+    <noscript>
+      <div class="noscript">
+        <p>Gracias, perro.</p>
+        <ol>{reforms.map((r) => <li>{r.title}</li>)}</ol>
+      </div>
+    </noscript>
+
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+# modelli sorgente (la copia usata dal sito è in public/models)
+/cane_*.glb
